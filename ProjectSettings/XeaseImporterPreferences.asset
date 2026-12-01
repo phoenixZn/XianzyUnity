@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7fbb182834d4061893a8c5d9f75b54d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  enableKaboomImporter: 1
+  enableXeaseImporter: 1
   resourceImportConfigs: []

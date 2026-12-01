@@ -9,7 +9,8 @@ using ResourceType = Script.Editor.Extended.Engine.AsssetImporter.ImportParamete
 
 namespace Script.Editor.Extended.Engine.AsssetImporter
 {
-    public class KaboomAssetPostprocessor : AssetPostprocessor
+    /// <summary>在 Unity 导入资源时应用 Xease 导入器配置中匹配的规则。</summary>
+    public class XeaseAssetPostprocessor : AssetPostprocessor
     {
         void OnPreprocessTexture() => ApplyRules<TextureImporter>(ResourceType.Texture);
         void OnPreprocessModel() => ApplyRules<ModelImporter>(ResourceType.Model);
@@ -44,13 +45,13 @@ namespace Script.Editor.Extended.Engine.AsssetImporter
             // Debug.Log($"ApplyRules: {targetType}");
             
             LightmapSettings settings;
-            if (!KaboomImporterPreferences.instance.enableKaboomImporter)
+            if (!XeaseImporterPreferences.instance.enableXeaseImporter)
             {
                 return;
             }
 
             var importer = (T) assetImporter;
-            foreach (ResourceImportConfig importConfig in KaboomImporterPreferences.instance.resourceImportConfigs)
+            foreach (ResourceImportConfig importConfig in XeaseImporterPreferences.instance.resourceImportConfigs)
             {
                 if (importConfig == null)
                     continue;
