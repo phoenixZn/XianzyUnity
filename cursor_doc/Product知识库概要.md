@@ -12,14 +12,14 @@
 | `Modules/` | 框架模块的 partial，以及项目模块 |
 | `Subassembly/` | 项目内可单独看待的玩法子程序 |
 
-`ES_EnvInit` 进入后转到登录。`ES_Main` 打开 `UIMain`。`ES_Battle` 按世界配置 `MainWorldTest` 创建主世界。
+`ES_EnvInit`（`EnvInitState`）进入后转到登录。`ES_Login`（`EnvLoginState`）拼「开始」按钮。`ES_Main`（`EnvMainState`）打开 `UIMain`。`ES_Battle`（`EnvBattleState`）按世界配置 `MainWorldTest` 创建主世界，并打开 `UIBattle`。
 
 | 目录 | 类型 | 关键词 |
 |------|------|--------|
 | `Services/SvcInput.Unity` | `IInputService` | 键鼠、虚拟轴、虚拟按钮。入口 `G.Input` |
 | `Services/SvcLocalizationEx` | `LocalizationLanguageTable` | 系统语言到 `Language` 的映射 |
 | `Services/SvcCustomLogicEx` | `CustomLogicService` partial | 登记逻辑容器；`BaseWarmup` 预热节点池 |
-| `Modules/ModuleGMEx` | `ModuleGM` partial | GM 功能块目录：倍速、静态动作 |
+| `Modules/ModuleGMEx` | `ModuleGM` partial（`ModuleGM.Catalog.cs`） | GM 功能块目录：倍速、静态动作 |
 | `Modules/ModuleDebugEx` | `ModuleDebug` partial | 调试模块的产品侧扩展位 |
 | `Modules/ModuleDemo` | `ModuleDemo` | 演示模块。未标 `ModuleAutoRegister` |
 | `Subassembly/CustomLogic.GamePlay` | `EntityVarCfg`、`PosVarCfg`、`AssetVarCfg` | 黑板变量的实体、坐标、资源读取 |
@@ -35,7 +35,7 @@
 
 | 目录 | 关键词 |
 |------|--------|
-| `Gen/Luban` | Luban 表代码。运行时 `G.Tables`。JSON 在 `HotAssets/Config/Luban` |
+| `Gen/Luban` | Luban 表代码。运行时 `G.Tables`（`Tbitem`、`TDropConfig`、`TDropPoolConfig`）。JSON 在 `HotAssets/Config/Luban` |
 | `Gen/ModelPoints` | 模型挂点访问代码 |
 
 ### Logic
@@ -45,7 +45,7 @@
 - `Configs`：该域的逻辑配置容器，继承 `LogicConfigBase`。模板与 Demo 分文件（`*.Demo.cs`）。
 - `Nodes`：该域的逻辑类型和节点。
 
-容器名与 ID 段记在 `LogicContainerKey`。`GEnvProduct` 创建逻辑服务后调用 `AddConfigContainers` 登记。黑板约定键在 `CvKey`：初始化时约好的可变值、节点占位键。静态配置留在 LogicConfig；运行时必备且不变的数据留在 LogicGenInfo。
+容器名与 ID 段记在 `LogicContainerKey`。`GEnvProduct` 创建逻辑服务后调用 `AddConfigContainers` 登记。黑板约定键在 `LogicVarKey.cs` 的 `CvKey`：初始化时约好的可变值、节点占位键。静态配置留在 LogicConfig；运行时必备且不变的数据留在 LogicGenInfo。
 
 节点取世界、实体、玩家：`CustomNodeContextExtensions`（`GetLogicWorld`、`GetMetaWorld`、`GetOwnerEntity`、`GetSourceEntity`、`GetOwnerPlayerInfo`）。
 
@@ -54,14 +54,14 @@
 | `GameMode` | `CCN_GameMode` | 1000000 | `LogicGameMode` | 模式规则、模式状态机；持有关卡逻辑 |
 | `GameLevel` | `CCN_Level` | 2000000 | `GameLevelLogic` | 关卡逻辑、关卡事件列表 |
 | `GameLevel` 事件 | `CCN_LevelEvent` | 2900000 | `CustomLogic` | 关卡内事件逻辑 |
-| `EntityFSM` | `CCN_EntityFSM` | 3000000 | `EntityMainFSMLogic` | 实体主状态机。状态：Born、Idle、Move、Die；Demo 状态另有 `*.Unity.cs` |
+| `EntityFSM` | `CCN_EntityFSM` | 3000000 | `EntityMainFSMLogic` | 实体主状态机。两套状态：`ActorStates`（正式占位）、`DemoStates`（Born / Idle / Move / Die）。Demo 仅 Born、Die 有 `*.Unity.cs` |
 | `Skill` | `CCN_EntitySkill` | 4000000 | `SkillLogic` | 技能 |
 | `AI` | `CCN_EntityAI` | 5000000 | `AILogic` | 实体 AI |
 | `Subobject` | `CCN_EntitySubobject` | 6000000 | `SubobjectLogic` | 子物体 |
 | `Buff` | `CCN_Buff` | 7000000 | `BuffLogic` | Buff 配置、节点、上身策略；不驱动框架 `BuffComponent` |
 | `Supply` | `CCN_Supply` | 8000000 | `SupplyLogic` | 补给 |
 
-`GameMode` 的节点子目录：`ModeStates.Game`、`ModeStates.Demo`、`Bhv.Demo`。Demo 加载态含资源预热 `DemoModeLoading.PrewarmRes`。
+`GameMode` 的节点子目录：`ModeStates.Game`、`ModeStates.Demo`、`Bhv.Demo`。Demo 加载态含资源预热 `DemoModeLoading.PrewarmRes`。`SubobjectLogic` 定义在 Framework `ECWorld.LiteUnity`；Product 子物体域另有 `DemoSubobject` 与 `SubobjectHitCallBhv`。`GameLevel` 当前没有 `*.Demo.cs`。
 
 ### MainWorlds
 
@@ -72,15 +72,16 @@
 | `Configs` | `WorldsConfig` 世界条目；`EntityConfigs` 实体配置位 |
 | `CreationInfo` | `MainWorldCreationInfo`；玩家信息 `InGamePlayerInfo`、`PlayerFeaturesContext` |
 | `CreationInfo/PlayerInfo` | `StdPropertySnapshot`、`CategoryStatsVolume` |
-| `System` | `SysGameplayInitialize_Main` 元组件与模式初始化；`SysDebugDemo` 调试 |
+| `System` | `SysGameplayInitialize_Main` 模式与子物体仓库初始化 |
+| `System/Debug` | `SysDebugDemo` 调试 |
 | `System/Profiler.Unity` | `SysDebugProfiler`、计时 |
 | `LogicComponent/ModifyValuesEx` | 冷改值读写扩展（`GetAttribute*` / `ModifyAttribute`） |
-| `LogicComponent/CommandEx` | 产品指令类型、指令前置处理 |
-| `MetaComponent` | 玩家组件、时间缩放的产品侧扩展 |
+| `LogicComponent/CommandEx` | `EntityCmdType`（`Op_*` / `Nt_*`）、`AnyValve`、`EntityCmdPreHandler_CmdState` |
+| `MetaComponent` | `InGamePlayerInfo` 空 partial；`ETimeSlowFlag`（`SF_GamePause` / `SF_GameOver` / `SF_Dialogue`） |
 | `Extension` | `EntityExtension`、`WorldExtension` |
 | `Debug.Unity` | 实体调试：AI、主状态机、变量黑板 |
 
-`MainWorldTest` 当前接上的系统关键词：基础包与 LiteUnity 包初始化、指令收发、模式更新、主状态机、子物体、视图加载与变换同步、生命与死亡、调试，以及 `SysGameplayInitialize_Main`。`SysBuff` 已去掉。`UnitTestSystems_Base`（含 Stat/Buff 断言）当前未接入。
+`MainWorldTest` 当前接上的系统：`SysInitializeBasePack`、`SysInitializeLiteUnityPack`、`SysCommandSend`、`SysCommandReceive`、`SysGameModeUpdate`、`SysMainFSM`、`SysSubobject`、`SysViewLoader`、`SysSyncViewTransform`、`SysLife`、`SysDeathProcess`、`SysDebugDemo`、`SysDebugProfiler`（非命令行）、`SysGameplayInitialize_Main`。注释未接入：`SysSupplyProcess`、`SysAI`、`SysSkillProcess`、`SysLocomotion`、`SysCollision`、`SysSyncViewAnimator`、`SysBuff`、`UnitTestSystems_Base`。
 
 `ImmuneComponent` / `ImmuneEx` 已移除。面板数值走框架 `StatComponent`，冷改值走 `ModifyValuesComponent`。
 
@@ -123,7 +124,7 @@ HotAssets/Demo/UI/
 | `UIBattle` | `UI/UIBattle/Panel/UIBattlePanel` | `UILayerId.Panel` |
 | `UIMsgList` | `UI/UIMsgList/Panel/UIMsgListPanel` | `UILayerId.Pop` |
 
-`UIMsgItem` 是列表格子，手写在 `UI/UIMsgList/` 下，与 `Panel/` 平级，不走 View 生成。`ComponentEx` 放按钮、空图形、UV 滚动、滚动、遮罩、拖拽，不属于某一块界面。
+`UIMsgItem` 是列表格子，手写在 `UI/UIMsgList/` 下，与 `Panel/` 平级，不走 View 生成。`ComponentEx` 放按钮、`SwitchClickButton`、空图形、UV 滚动、滚动、遮罩、拖拽，不属于某一块界面。`HotAssets/Demo/UI/UIPrefab/UILogin/UIDemoLogin` 有预制体，无手写脚本，未进 `UIPanelName`。
 
 ## 扩展方式
 
@@ -151,12 +152,13 @@ Product 与 Framework 同一程序集，框架类型用 `partial` 在项目侧�
 | `Config/App` | `language.json`，各语言自称 |
 | `Config/Engine/DeviceProfile` | 设备档位（Windows、Android） |
 | `Config/Luban` | Luban 导出的表 JSON |
-| `Localization/<语言>/str_main` | 该语言的文本 JSON。现有 `en`、`zh_cn`、`zh_tw` |
+| `Localization/<语言>/str_main` | `battle.json`、`common.json`、`item.json`。现有 `en`、`zh_cn`、`zh_tw` |
 | `Demo/Scenes` | 演示场景 `DemoHotScene` |
 | `Demo/Prefabs` | 演示预制体、`VFX` |
 | `Demo/UI/UIPrefab` | 界面预制体，按面板名分子目录 |
 | `Demo/UI/Sprite`、`Animation` | 界面图、动画 |
-| `Demo/Audio/Config` | Bank（`*.kab`）、`AudioMeta.json` |
+| `Demo/Audio/Config/Bank` | Bank（`*.kab`） |
+| `Demo/Audio/Config/Meta` | `AudioMeta.json` |
 | `Demo/Audio/Res` | 音频 Clip、Mixer |
 | `Demo/Materials`、`Textures` | 演示材质与贴图，含 VFX |
 | `Main/Prefabs/Actors` | 正式角色预制体 |
