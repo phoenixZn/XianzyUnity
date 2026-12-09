@@ -1,0 +1,1241 @@
+{
+  "format": "actkit.framepack",
+  "version": 1,
+  "name": "player-style",
+  "ext": [{"key": "source", "value": "Assets/Resources/Kakutou/Animations.json"}, {"key": "style", "value": "2"}, {"key": "ticksPerSecond", "value": "60"}],
+  "grids": [{"atlas": "body", "firstId": 0, "count": 128, "columns": 16, "cellWidth": 64, "cellHeight": 64, "pivotX": 32, "pivotY": 52}],
+  "animations": [
+    {
+      "id": 0,
+      "name": "00_站立",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 0, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 1,
+      "name": "01_收招戒备",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 8, "ticks": 64}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "02_滑步减速",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 8, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "03_行走",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 1, "ticks": 8},
+        {"sprite": 0, "ticks": 8},
+        {"sprite": 2, "ticks": 8},
+        {"sprite": 0, "ticks": 8}
+      ]
+    },
+    {
+      "id": 4,
+      "name": "04_奔跑",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 43, "ticks": 4},
+        {"sprite": 38, "ticks": 4},
+        {"sprite": 39, "ticks": 8},
+        {"sprite": 40, "ticks": 4},
+        {"sprite": 41, "ticks": 4},
+        {"sprite": 42, "ticks": 8}
+      ]
+    },
+    {
+      "id": 5,
+      "name": "05_起跳",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 36, "ticks": 16},
+        {"sprite": 5, "ticks": 1020, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 24}]}
+      ]
+    },
+    {
+      "id": 6,
+      "name": "06_起跳变体",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 36, "ticks": 16},
+        {"sprite": 5, "ticks": 1020, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 24}]}
+      ]
+    },
+    {
+      "id": 7,
+      "name": "07_蹲身起立",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 36, "ticks": 20}
+      ]
+    },
+    {
+      "id": 8,
+      "name": "08_头顶脱离准备",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 0, "ticks": 1024}
+      ]
+    },
+    {
+      "id": 9,
+      "name": "09_蹲下举起",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 36, "ticks": 16},
+        {"sprite": 49, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]}
+      ]
+    },
+    {
+      "id": 10,
+      "name": "0A_被举离地",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "retainPose"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 0, "ticks": 1024}
+      ]
+    },
+    {
+      "id": 11,
+      "name": "0B_近身抓持",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 10, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 12,
+      "name": "0C_被抓住",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 20, "h": 32}],
+      "frames": [
+        {"sprite": 37, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 13,
+      "name": "0D_转身甩出",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 47, "ticks": 12},
+        {"sprite": 46, "ticks": 16}
+      ]
+    },
+    {
+      "id": 14,
+      "name": "0E_被甩向后方",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 37, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 20, "h": 32}]},
+        {"sprite": 59, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 37, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 20, "h": 32}]}
+      ]
+    },
+    {
+      "id": 15,
+      "name": "0F_出拳",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 8, "ticks": 8},
+        {"sprite": 80, "ticks": 4},
+        {"sprite": 81, "ticks": 4, "boxes": [{"channel": "attack", "x": 0, "y": 16, "w": 24, "h": 8}]},
+        {"sprite": 80, "ticks": 4}
+      ]
+    },
+    {
+      "id": 16,
+      "name": "10_踢腿",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 82, "ticks": 8},
+        {"sprite": 83, "ticks": 8, "boxes": [{"channel": "attack", "x": 0, "y": 8, "w": 25, "h": 7}]},
+        {"sprite": 82, "ticks": 4}
+      ]
+    },
+    {
+      "id": 17,
+      "name": "11_冲刺攻击一",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 93, "ticks": 12},
+        {"sprite": 94, "ticks": 1020, "boxes": [{"channel": "attack", "x": 0, "y": 0, "w": 19, "h": 16}]}
+      ]
+    },
+    {
+      "id": 18,
+      "name": "12_冲刺攻击二",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 24}],
+      "frames": [
+        {"sprite": 84, "ticks": 12},
+        {"sprite": 85, "ticks": 1020, "boxes": [{"channel": "attack", "x": 0, "y": 0, "w": 16, "h": 16}]}
+      ]
+    },
+    {
+      "id": 19,
+      "name": "13_流派连击",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 36, "ticks": 8},
+        {"sprite": 86, "ticks": 4, "boxes": [{"channel": "attack", "x": 0, "y": 16, "w": 24, "h": 8}, {"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 87, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 88, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 89, "ticks": 4, "boxes": [{"channel": "attack", "x": 0, "y": 16, "w": 24, "h": 8}, {"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 90, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 91, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 9, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]}
+      ]
+    },
+    {
+      "id": 20,
+      "name": "14_空中攻击",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 24}],
+      "frames": [
+        {"sprite": 92, "ticks": 1020, "boxes": [{"channel": "attack", "x": 0, "y": 0, "w": 16, "h": 16}]}
+      ]
+    },
+    {
+      "id": 21,
+      "name": "15_空中攻击变体",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 80, "ticks": 8},
+        {"sprite": 81, "ticks": 1020, "boxes": [{"channel": "attack", "x": 0, "y": 16, "w": 24, "h": 8}]}
+      ]
+    },
+    {
+      "id": 22,
+      "name": "16_空中踢",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 83, "ticks": 1020, "boxes": [{"channel": "attack", "x": 0, "y": 8, "w": 25, "h": 7}]}
+      ]
+    },
+    {
+      "id": 23,
+      "name": "17_空中拳",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 80, "ticks": 8},
+        {"sprite": 81, "ticks": 1020, "boxes": [{"channel": "attack", "x": 0, "y": 16, "w": 24, "h": 8}]}
+      ]
+    },
+    {
+      "id": 24,
+      "name": "18_腾空后落地",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 36, "ticks": 8},
+        {"sprite": 4, "ticks": 1020, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]}
+      ]
+    },
+    {
+      "id": 25,
+      "name": "19_受击踉跄",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 20, "ticks": 12, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 61, "ticks": 12, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 20, "h": 32}]},
+        {"sprite": 37, "ticks": 56, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 20, "h": 32}]}
+      ]
+    },
+    {
+      "id": 26,
+      "name": "1A_受击后仰",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 20, "ticks": 20}
+      ]
+    },
+    {
+      "id": 27,
+      "name": "1B_倒地姿势一",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -16, "y": 0, "w": 32, "h": 14}],
+      "frames": [
+        {"sprite": 18, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 28,
+      "name": "1C_倒地姿势二",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -16, "y": 0, "w": 32, "h": 14}],
+      "frames": [
+        {"sprite": 19, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 29,
+      "name": "1D_被弹飞",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 17, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 30,
+      "name": "1E_受击飞退",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 16, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 31,
+      "name": "1F_翻滚",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 33, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 30, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 31, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 32, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 33, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]}
+      ]
+    },
+    {
+      "id": 32,
+      "name": "20_倒地弹起一",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -16, "y": 0, "w": 32, "h": 14}],
+      "frames": [
+        {"sprite": 21, "ticks": 20}
+      ]
+    },
+    {
+      "id": 33,
+      "name": "21_倒地弹起二",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -16, "y": 0, "w": 32, "h": 14}],
+      "frames": [
+        {"sprite": 22, "ticks": 20}
+      ]
+    },
+    {
+      "id": 34,
+      "name": "22_抓持待机",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 10, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 35,
+      "name": "23_被抓持待机",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 11, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 36,
+      "name": "24_被抓时前倾",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 12, "ticks": 20}
+      ]
+    },
+    {
+      "id": 37,
+      "name": "25_抓住后甩出",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 60, "ticks": 12, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 20, "h": 32}]},
+        {"sprite": 46, "ticks": 20, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]}
+      ]
+    },
+    {
+      "id": 38,
+      "name": "26_被甩出后翻滚",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 37, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 20, "h": 32}]},
+        {"sprite": 59, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 37, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 20, "h": 32}]}
+      ]
+    },
+    {
+      "id": 39,
+      "name": "27_流派抓投一",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 28, "ticks": 8},
+        {"sprite": 29, "ticks": 20},
+        {"sprite": 15, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 40,
+      "name": "28_被抓投一",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 11, "ticks": 12},
+        {"sprite": 21, "ticks": 16},
+        {"sprite": 15, "ticks": 56}
+      ]
+    },
+    {
+      "id": 41,
+      "name": "29_流派抓投二",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 14, "ticks": 8},
+        {"sprite": 45, "ticks": 4},
+        {"sprite": 95, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 42,
+      "name": "2A_被抓投二",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 20, "ticks": 12},
+        {"sprite": 35, "ticks": 8},
+        {"sprite": 34, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 43,
+      "name": "2B_压住倒地对手",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 24}],
+      "frames": [
+        {"sprite": 6, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 44,
+      "name": "2C_仰卧被压",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 55, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 45,
+      "name": "2D_转身压制",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 24, "ticks": 8},
+        {"sprite": 23, "ticks": 12}
+      ]
+    },
+    {
+      "id": 46,
+      "name": "2E_仰卧受压弹起",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 56, "ticks": 12}
+      ]
+    },
+    {
+      "id": 47,
+      "name": "2F_跃起侧身下落",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 4, "ticks": 24},
+        {"sprite": 48, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 48,
+      "name": "30_跃起下落",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 4, "ticks": 32},
+        {"sprite": 3, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 49,
+      "name": "31_跃起压制",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 4, "ticks": 20},
+        {"sprite": 3, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 50,
+      "name": "32_近身抓持变体",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 10, "ticks": 128}
+      ]
+    },
+    {
+      "id": 51,
+      "name": "33_抓持行走",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 44, "ticks": 16},
+        {"sprite": 45, "ticks": 16},
+        {"sprite": 44, "ticks": 16},
+        {"sprite": 10, "ticks": 16}
+      ]
+    },
+    {
+      "id": 52,
+      "name": "34_被抓持行走",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 13, "ticks": 12},
+        {"sprite": 11, "ticks": 12}
+      ]
+    },
+    {
+      "id": 53,
+      "name": "35_举人投出",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 46, "ticks": 192}
+      ]
+    },
+    {
+      "id": 54,
+      "name": "36_被投出并弹地",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "retainPose"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 18, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 55,
+      "name": "37_举人投出变体",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 46, "ticks": 192}
+      ]
+    },
+    {
+      "id": 56,
+      "name": "38_被投出变体",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 34, "ticks": 96}
+      ]
+    },
+    {
+      "id": 57,
+      "name": "39_头顶举人",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 49, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 58,
+      "name": "3A_被举在头顶",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "retainPose"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 19, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 59,
+      "name": "3B_举人行走",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 50, "ticks": 8},
+        {"sprite": 51, "ticks": 12},
+        {"sprite": 50, "ticks": 8},
+        {"sprite": 52, "ticks": 12}
+      ]
+    },
+    {
+      "id": 60,
+      "name": "3C_举人奔跑",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 7, "ticks": 12},
+        {"sprite": 50, "ticks": 12}
+      ]
+    },
+    {
+      "id": 61,
+      "name": "3D_举人起跳",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 28, "ticks": 20},
+        {"sprite": 29, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 62,
+      "name": "3E_举人起跳变体",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 28, "ticks": 20},
+        {"sprite": 29, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 63,
+      "name": "3F_举人滑步",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 49, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 64,
+      "name": "40_地面受压姿势二",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 57, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 65,
+      "name": "41_地面受击姿势二",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 58, "ticks": 12}
+      ]
+    },
+    {
+      "id": 66,
+      "name": "42_脱离抓持后踉跄",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 20, "h": 32}],
+      "frames": [
+        {"sprite": 37, "ticks": 20},
+        {"sprite": 61, "ticks": 20}
+      ]
+    },
+    {
+      "id": 67,
+      "name": "43_旋风翻滚",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 103, "ticks": 4},
+        {"sprite": 100, "ticks": 4},
+        {"sprite": 101, "ticks": 4},
+        {"sprite": 102, "ticks": 4}
+      ]
+    },
+    {
+      "id": 68,
+      "name": "44_闪烁换位一",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 10, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 68, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 68, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 10, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": -1, "ticks": 4},
+        {"sprite": -1, "ticks": 4}
+      ]
+    },
+    {
+      "id": 69,
+      "name": "45_闪烁换位二",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 10, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": -1, "ticks": 4},
+        {"sprite": -1, "ticks": 4},
+        {"sprite": 10, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 68, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 68, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]}
+      ]
+    },
+    {
+      "id": 70,
+      "name": "46_双手过头腾空",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 29, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 71,
+      "name": "47_抱头缩身",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 53, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 72,
+      "name": "48_岩石防御",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}, {"key": "skill", "value": "岩石防御"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 54, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 73,
+      "name": "49_空翻",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 30, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 31, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 32, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 33, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]}
+      ]
+    },
+    {
+      "id": 74,
+      "name": "4A_马赫拳",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}, {"key": "skill", "value": "马赫拳"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 80, "ticks": 8},
+        {"sprite": 81, "ticks": 4},
+        {"sprite": 80, "ticks": 4},
+        {"sprite": 81, "ticks": 4},
+        {"sprite": 80, "ticks": 4},
+        {"sprite": 81, "ticks": 4},
+        {"sprite": 80, "ticks": 4}
+      ]
+    },
+    {
+      "id": 75,
+      "name": "4B_马赫踢",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}, {"key": "skill", "value": "马赫踢"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 82, "ticks": 8},
+        {"sprite": 83, "ticks": 4, "boxes": [{"channel": "attack", "x": 0, "y": 8, "w": 25, "h": 7}]},
+        {"sprite": 82, "ticks": 4},
+        {"sprite": 83, "ticks": 4, "boxes": [{"channel": "attack", "x": 0, "y": 8, "w": 25, "h": 7}]},
+        {"sprite": 82, "ticks": 4},
+        {"sprite": 83, "ticks": 4, "boxes": [{"channel": "attack", "x": 0, "y": 8, "w": 25, "h": 7}]},
+        {"sprite": 82, "ticks": 4}
+      ]
+    },
+    {
+      "id": 76,
+      "name": "4C_腾空技占位",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 0, "ticks": 1024}
+      ]
+    },
+    {
+      "id": 77,
+      "name": "4D_跳跃落地",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 36, "ticks": 20}
+      ]
+    },
+    {
+      "id": 78,
+      "name": "4E_翻转倒地",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 15, "ticks": 4, "flipX": true},
+        {"sprite": 15, "ticks": 4},
+        {"sprite": 15, "ticks": 4},
+        {"sprite": 15, "ticks": 4}
+      ]
+    },
+    {
+      "id": 79,
+      "name": "4F_旋风",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 97, "ticks": 4, "flipX": true},
+        {"sprite": 96, "ticks": 4, "flipX": true},
+        {"sprite": 97, "ticks": 4, "flipX": true},
+        {"sprite": 97, "ticks": 4},
+        {"sprite": 96, "ticks": 4, "flipX": true},
+        {"sprite": 97, "ticks": 4, "flipX": true},
+        {"sprite": 97, "ticks": 4},
+        {"sprite": 96, "ticks": 4},
+        {"sprite": 97, "ticks": 4},
+        {"sprite": 97, "ticks": 4, "flipX": true},
+        {"sprite": 96, "ticks": 4},
+        {"sprite": 97, "ticks": 4}
+      ]
+    },
+    {
+      "id": 80,
+      "name": "50_隐藏并跟随",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": -1, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 81,
+      "name": "51_触电闪现骨架",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 65, "ticks": 4},
+        {"sprite": 64, "ticks": 4}
+      ]
+    },
+    {
+      "id": 82,
+      "name": "52_触电闪烁",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 66, "ticks": 4},
+        {"sprite": 67, "ticks": 4}
+      ]
+    },
+    {
+      "id": 83,
+      "name": "53_爆裂踢",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}, {"key": "skill", "value": "爆裂踢"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 41, "ticks": 1020, "boxes": [{"channel": "attack", "x": 0, "y": 8, "w": 24, "h": 16}]}
+      ]
+    },
+    {
+      "id": 84,
+      "name": "54_旋转攻击",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}, {"key": "skill", "value": "旋转攻击"}],
+      "frames": [
+        {"sprite": 33, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 30, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 31, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 32, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 33, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]}
+      ]
+    },
+    {
+      "id": 85,
+      "name": "55_高旋踢",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}, {"key": "skill", "value": "高旋踢"}],
+      "frames": [
+        {"sprite": 30, "ticks": 8, "boxes": [{"channel": "attack", "x": -11, "y": 0, "w": 22, "h": 24}, {"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 31, "ticks": 4, "boxes": [{"channel": "attack", "x": -11, "y": 0, "w": 22, "h": 24}, {"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 32, "ticks": 4, "boxes": [{"channel": "attack", "x": -11, "y": 0, "w": 22, "h": 24}, {"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 33, "ticks": 4, "boxes": [{"channel": "attack", "x": -11, "y": 0, "w": 22, "h": 24}, {"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 92, "ticks": 1020, "boxes": [{"channel": "attack", "x": 0, "y": 0, "w": 16, "h": 16}, {"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 24}]}
+      ]
+    },
+    {
+      "id": 86,
+      "name": "56_跳跃肘击",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}, {"key": "skill", "value": "跳跃肘击"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 48, "ticks": 32}
+      ]
+    },
+    {
+      "id": 87,
+      "name": "57_跳跃断头台",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}, {"key": "skill", "value": "跳跃断头台"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 62, "ticks": 32}
+      ]
+    },
+    {
+      "id": 88,
+      "name": "58_翻身栽落",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 31, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 34, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 33, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 63, "ticks": 24, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 32, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 15, "ticks": 1020, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]}
+      ]
+    },
+    {
+      "id": 89,
+      "name": "59_飞退仰卧",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 37, "ticks": 12, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 20, "h": 32}]},
+        {"sprite": 16, "ticks": 16, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 21, "ticks": 20, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 18, "ticks": 8, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]}
+      ]
+    },
+    {
+      "id": 90,
+      "name": "5A_失衡翻倒",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 61, "ticks": 12, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 20, "h": 32}]},
+        {"sprite": 31, "ticks": 12, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 15, "ticks": 1020, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]}
+      ]
+    },
+    {
+      "id": 91,
+      "name": "5B_仰卧弹地",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 18, "ticks": 16},
+        {"sprite": 18, "ticks": 12},
+        {"sprite": 21, "ticks": 8},
+        {"sprite": 18, "ticks": 16}
+      ]
+    },
+    {
+      "id": 92,
+      "name": "5C_仰卧保持",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 18, "ticks": 8},
+        {"sprite": 18, "ticks": 20},
+        {"sprite": 18, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 93,
+      "name": "5D_受击倒栽",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 16, "ticks": 16},
+        {"sprite": 21, "ticks": 16},
+        {"sprite": 34, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 94,
+      "name": "5E_沿朝向冲出",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "scripted"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 0, "ticks": 1024}
+      ]
+    },
+    {
+      "id": 95,
+      "name": "5F_受击弹起倒栽",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 16, "ticks": 16},
+        {"sprite": 21, "ticks": 8},
+        {"sprite": 34, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 96,
+      "name": "60_龙卷风攻击",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}, {"key": "skill", "value": "龙卷风攻击"}],
+      "frames": [
+        {"sprite": 33, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": 30, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 31, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]},
+        {"sprite": 32, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 21}]}
+      ]
+    },
+    {
+      "id": 97,
+      "name": "61_行走变体",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 1, "ticks": 8},
+        {"sprite": 0, "ticks": 8},
+        {"sprite": 2, "ticks": 8},
+        {"sprite": 0, "ticks": 8}
+      ]
+    },
+    {
+      "id": 98,
+      "name": "62_马赫踩踏",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}, {"key": "skill", "value": "马赫踩踏"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 53, "ticks": 4, "flipX": true},
+        {"sprite": 3, "ticks": 4, "flipX": true},
+        {"sprite": 53, "ticks": 4, "flipX": true},
+        {"sprite": 3, "ticks": 4}
+      ]
+    },
+    {
+      "id": 99,
+      "name": "63_身体闪光",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 70, "ticks": 20},
+        {"sprite": 71, "ticks": 4}
+      ]
+    },
+    {
+      "id": 100,
+      "name": "64_左右摇晃",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 16, "ticks": 4, "flipX": true},
+        {"sprite": 16, "ticks": 8, "flipX": true},
+        {"sprite": 16, "ticks": 4}
+      ]
+    },
+    {
+      "id": 101,
+      "name": "65_握拳摆姿",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 69, "ticks": 4},
+        {"sprite": 9, "ticks": 16},
+        {"sprite": 69, "ticks": 4}
+      ]
+    },
+    {
+      "id": 102,
+      "name": "66_倒地闪烁",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": -1, "ticks": 4},
+        {"sprite": 18, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": -1, "ticks": 4},
+        {"sprite": 21, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": -1, "ticks": 4},
+        {"sprite": 19, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]},
+        {"sprite": -1, "ticks": 4},
+        {"sprite": 22, "ticks": 4, "boxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}]}
+      ]
+    },
+    {
+      "id": 103,
+      "name": "67_隐藏",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": -1, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 104,
+      "name": "68_屈膝",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "frames": [
+        {"sprite": 36, "ticks": 24}
+      ]
+    },
+    {
+      "id": 105,
+      "name": "69_马赫拳（空中）",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}, {"key": "skill", "value": "马赫拳"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 80, "ticks": 8},
+        {"sprite": 81, "ticks": 4},
+        {"sprite": 80, "ticks": 4},
+        {"sprite": 81, "ticks": 4},
+        {"sprite": 80, "ticks": 4},
+        {"sprite": 81, "ticks": 4},
+        {"sprite": 80, "ticks": 4}
+      ]
+    },
+    {
+      "id": 106,
+      "name": "6A_马赫踢（空中）",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}, {"key": "skill", "value": "马赫踢"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 82, "ticks": 8},
+        {"sprite": 83, "ticks": 4, "boxes": [{"channel": "attack", "x": 0, "y": 8, "w": 25, "h": 7}]},
+        {"sprite": 82, "ticks": 4},
+        {"sprite": 83, "ticks": 4, "boxes": [{"channel": "attack", "x": 0, "y": 8, "w": 25, "h": 7}]},
+        {"sprite": 82, "ticks": 4},
+        {"sprite": 83, "ticks": 4, "boxes": [{"channel": "attack", "x": 0, "y": 8, "w": 25, "h": 7}]},
+        {"sprite": 82, "ticks": 4}
+      ]
+    },
+    {
+      "id": 107,
+      "name": "6B_举拳",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 73, "ticks": 1020}
+      ]
+    },
+    {
+      "id": 108,
+      "name": "6C_戒备",
+      "loopStart": 0,
+      "ext": [{"key": "playback", "value": "table"}],
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 32}],
+      "frames": [
+        {"sprite": 8, "ticks": 16}
+      ]
+    }
+  ]
+}
