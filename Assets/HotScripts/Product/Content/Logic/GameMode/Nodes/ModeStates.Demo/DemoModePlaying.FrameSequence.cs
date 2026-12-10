@@ -31,6 +31,7 @@ namespace Xease.CoreGame
             if (_sequenceEnemyID != 0)
                 this.GetLogicWorld()?.GetEntityWithComID(_sequenceEnemyID)?.Destroy();
             _sequenceEntityID = _sequenceEnemyID = 0;
+            _frameContacts?.Dispose();
             _frameContacts = null;
         }
 

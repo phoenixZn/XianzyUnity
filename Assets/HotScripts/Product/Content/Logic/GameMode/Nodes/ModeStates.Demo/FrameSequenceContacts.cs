@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Xease.CoreGame
 {
     /// <summary>在同一固定节拍推进演示双方的动作，用当拍的攻击框与身体框向目标主状态机派发受击。</summary>
-    internal sealed class FrameSequenceContacts : IContactListener
+    internal sealed partial class FrameSequenceContacts : IContactListener, IDisposable
     {
         //////////////////////////////////////////////////////////////////////////
         /// This:
@@ -32,6 +32,7 @@ namespace Xease.CoreGame
         // 每一拍先推进双方，再检测这一拍的交集。单个显示帧内的短攻击窗口也能命中。
         internal void Advance(float dt)
         {
+            SyncDebugOverlay();
             int ticks = _clock.Advance(dt);
             if (ticks == 0)
                 return;
@@ -47,6 +48,10 @@ namespace Xease.CoreGame
                 ((Actor)bodies[i].Owner).View.PresentContactFrame();
         }
 
+        // Unity 分部将调试层绑定到当前检测世界，并在模式销毁时回收显示对象。
+        partial void SyncDebugOverlay();
+        partial void ReleaseDebugOverlay();
+
         /// <summary>登记期间持有实体和显示包装，按角色的像素比例将实体脚底位置换算到判定平面。</summary>
         private sealed class Actor : IDisposable
         {
@@ -56,20 +61,20 @@ namespace Xease.CoreGame
             // 随此角色 View 一起注销的判定体。
             private readonly ContactWorld _world;
             private readonly BoxBody _body;
-            // 角色图集每个世界单位的像素数。
-            private readonly float _pixelsPerUnit;
             // 本场对练只有一个对手，同一段连续攻击有效帧最多向其派发一次受击。
             internal bool HitDuringAttack;
 
             internal LogicEntity Entity { get; }
             internal FrameSequenceViewWrapper View { get; }
+            /// <summary>判定平面与调试绘制共用的图集比例，单位为像素每世界单位。</summary>
+            internal float PixelsPerUnit { get; }
 
             internal Actor(ContactWorld world, LogicEntity entity, FrameSequenceViewWrapper view, float pixelsPerUnit)
             {
                 _world = world;
                 Entity = entity;
                 View = view;
-                _pixelsPerUnit = pixelsPerUnit;
+                PixelsPerUnit = pixelsPerUnit;
                 _body = new BoxBody(this, view.Animator) { Facing = view.Facing };
                 _world.Register(_body);
             }
@@ -81,7 +86,7 @@ namespace Xease.CoreGame
                     return;
 
                 _body.Animator.Tick();
-                _body.Position = (Vector2)Entity.position * _pixelsPerUnit;
+                _body.Position = (Vector2)Entity.position * PixelsPerUnit;
                 _body.Facing = View.Facing;
                 if (!HitDuringAttack)
                     return;
@@ -114,5 +119,11 @@ namespace Xease.CoreGame
             attacker.HitDuringAttack = target.comFSM.HandleEntityCommand(target,
                 new EntityCommand { CmdType = EntityCmdType.Nt_OnHurt, EntityID = target.ID });
         }
+
+        //////////////////////////////////////////////////////////////////////////
+        /// IDisposable:
+
+        /// <summary>角色随各自的 View 注销后，释放本场共用的调试显示。</summary>
+        public void Dispose() => ReleaseDebugOverlay();
     }
 }
