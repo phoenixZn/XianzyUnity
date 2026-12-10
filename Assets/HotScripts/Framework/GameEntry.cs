@@ -158,9 +158,10 @@ namespace Xease
             GEnv.Inst?.OnEnvApplicationFocus(focus);
         }
 
-        /// <summary>Unity 应用退出消息入口。</summary>
+        /// <summary>退出应用或编辑器播放模式时提前关闭环境，单独销毁入口时由 OnDestroy 兜底。</summary>
         public void OnApplicationQuit()
         {
+            GEnv.Inst?.DestroyEnv();
         }
 
     }
