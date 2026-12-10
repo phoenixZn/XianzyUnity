@@ -1,0 +1,25 @@
+{
+  "format": "actkit.framepack",
+  "version": 1,
+  "name": "partner-style",
+  "sprites": [
+    {"id": 0, "atlas": "body", "x": 0, "y": 0, "w": 64, "h": 64, "pivotX": 32, "pivotY": 52},
+    {"id": 20, "atlas": "body", "x": 256, "y": 64, "w": 64, "h": 64, "pivotX": 32, "pivotY": 52}
+  ],
+  "animations": [
+    {
+      "id": 0,
+      "name": "00_站立",
+      "loopStart": 0,
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 30}],
+      "frames": [{"sprite": 0, "ticks": 1020}]
+    },
+    {
+      "id": 26,
+      "name": "1A_受击后仰",
+      "loopStart": -1,
+      "defaultBoxes": [{"channel": "hurt", "x": -8, "y": 0, "w": 16, "h": 30}],
+      "frames": [{"sprite": 20, "ticks": 12}]
+    }
+  ]
+}

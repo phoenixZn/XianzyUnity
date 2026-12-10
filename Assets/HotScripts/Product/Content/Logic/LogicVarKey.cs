@@ -14,6 +14,20 @@ namespace Xease.CoreGame
         public const string CV_DeathFx = "CV_DeathFx";
         public const string CV_DeathSound = "CV_DeathSound";
 
+        // 序列帧角色的帧包地址，命令行宿主用同名 JSON 读取。
+        public const string CV_FramePackLocation = nameof(CV_FramePackLocation);
+        // 帧包切图表中的身体图集键及对应的贴图资源地址。
+        public const string CV_FrameBodyAtlasKey = nameof(CV_FrameBodyAtlasKey);
+        public const string CV_FrameBodyAtlasLocation = nameof(CV_FrameBodyAtlasLocation);
+        // 每个世界单位对应的像素数，切图与帧内偏移共用。
+        public const string CV_FramePixelsPerUnit = nameof(CV_FramePixelsPerUnit);
+        // 角色在同一排序层内的绘制顺序。
+        public const string CV_FrameDisplaySortingOrder = nameof(CV_FrameDisplaySortingOrder);
+        // 序列帧角色的初始朝向，负值向左。
+        public const string CV_FrameFacing = nameof(CV_FrameFacing);
+        // Playing 为同场序列帧角色提供的接触检测与公共时钟。
+        public const string CV_FrameContacts = nameof(CV_FrameContacts);
+
         //模式、关卡
         public const string CV_LevelCfgTid = "CV_LevelCfgTid";    //关卡TID
         public const string CV_GameOverReason = "CV_GameOverReason";    //游戏结束原因

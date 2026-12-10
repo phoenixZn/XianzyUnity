@@ -22,6 +22,8 @@ namespace Xease.CoreGame
             }).DefaultVar((env) =>
             {
             });
+
+            InitConfigs_FrameSequenceDemo();
         }
     }
 }

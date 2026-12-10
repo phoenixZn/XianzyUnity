@@ -3,25 +3,18 @@ using Xease;
 namespace Xease.CoreGame
 {
 
-    /// <summary>管理测试玩法中的敌人、输入订阅与自动轮播的序列帧角色。</summary>
+    /// <summary>创建测试敌人和序列帧对练角色，管理 Playing 期间的碰撞与刷怪输入。</summary>
     public partial class DemoModePlaying : CustomBhvState
     {
         //////////////////////////////////////////////////////////////////////////
         /// CustomBhvState:override
 
-        /// <summary>清理上次使用的演示状态，准备进入玩法。</summary>
-        public override void InitializeNode(ICustomNodeCfg cfg, in CustomNodeContext context)
-        {
-            base.InitializeNode(cfg, context);
-            StopFrameSequence();
-        }
-
-        /// <summary>状态被销毁时回收演示角色并解除输入订阅。</summary>
+        /// <summary>解除输入订阅，回收仍在场的对练实体与碰撞绑定。</summary>
         public override void Destroy()
         {
             // Exit 未走到时也卸掉订阅，避免销毁后空格仍刷怪
             G.ValueEvent.RemoveHandler<EvtDemoSpacePressed>(OnEvtDemoSpacePressed);
-            StopFrameSequence();
+            ReleaseFrameSequencePair();
             base.Destroy();
         }
 
@@ -30,25 +23,25 @@ namespace Xease.CoreGame
         {
             base.Enter();
             CreateDemoEnemies(10);
-            StartFrameSequence();
+            CreateFrameSequencePair();
             G.ValueEvent.AddHandler<EvtDemoSpacePressed>(OnEvtDemoSpacePressed);
         }
 
+        /// <summary>在 Playing 期间推进序列帧对练的公共节拍。</summary>
+        public override float Update(float dt)
+        {
+            var result = base.Update(dt);
+            _frameContacts?.Advance(dt);
+            return result;
+        }
+
         /// <summary>
-        /// 离开 Playing 时停止动作轮播，并解除刷怪订阅。
+        /// 离开 Playing 时解除刷怪订阅。
         /// </summary>
         public override void Exit()
         {
             G.ValueEvent.RemoveHandler<EvtDemoSpacePressed>(OnEvtDemoSpacePressed);
-            StopFrameSequence();
             base.Exit();
-        }
-
-        /// <summary>使用玩法时间推进序列帧角色。</summary>
-        public override float Update(float dt)
-        {
-            _sequenceView?.Advance(dt);
-            return base.Update(dt);
         }
 
         // 判断游戏胜利失败，要转到游戏结束状态

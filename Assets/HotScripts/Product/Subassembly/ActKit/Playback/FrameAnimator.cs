@@ -10,7 +10,10 @@ namespace ActKit.Playback
     /// </summary>
     public sealed class FrameAnimator
     {
-        private readonly IFramePlaybackListener listener;
+        // 当前接收播放通知的对象，随实体的主状态切换。
+        private IFramePlaybackListener listener;
+        // 换绑时中止当前帧的事件派发，动画仍可正常回到循环起点。
+        private int listenerVersion;
         private FrameAnimation animation;
         private int frameIndex, frameTime, elapsedTicks, loopCount;
         private bool finished;
@@ -21,6 +24,21 @@ namespace ActKit.Playback
         public FrameAnimator(IFramePlaybackListener listener = null)
         {
             this.listener = listener;
+        }
+
+        /// <summary>更换播放通知接收者；传入 null 时解除监听。保留当前动画和进度。</summary>
+        public void SetPlaybackListener(IFramePlaybackListener listener)
+        {
+            if (ReferenceEquals(this.listener, listener)) return;
+            this.listener = listener;
+            listenerVersion++;
+        }
+
+        /// <summary>仅在指定对象仍是当前监听者时解除绑定，供离开状态时调用。</summary>
+        public void ClearPlaybackListener(IFramePlaybackListener listener)
+        {
+            if (ReferenceEquals(this.listener, listener))
+                SetPlaybackListener(null);
         }
 
         /// <summary>当前动画；尚未播放时为 null。</summary>
@@ -112,10 +130,11 @@ namespace ActKit.Playback
             if (listener == null) return;
             var events = animation.Frames[index].Events;
             int current = generation;
+            int currentListenerVersion = listenerVersion;
             for (int i = 0; i < events.Count; i++)
             {
                 listener.OnFrameEvent(this, events[i]);
-                if (current != generation) return;
+                if (current != generation || currentListenerVersion != listenerVersion) return;
             }
         }
     }
