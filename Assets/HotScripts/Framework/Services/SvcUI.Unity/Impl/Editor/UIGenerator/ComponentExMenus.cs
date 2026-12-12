@@ -65,6 +65,10 @@ namespace Xease.UI
             var pro = obj.AddComponent<ScrollerPro>();
             ex.horizontal = horizontal;
             ex.vertical = vertical;
+            // 运行时 EnhancedScroller 会按自身的方向重新配置 ScrollRect。
+            pro.scrollDirection = horizontal
+                ? ScrollerPro.ScrollDirectionEnum.Horizontal
+                : ScrollerPro.ScrollDirectionEnum.Vertical;
             pro.needScroller = needScroller;
             obj.AddComponent<RectMask2D>();
 

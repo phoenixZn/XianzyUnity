@@ -10,11 +10,13 @@ using Xease.UI;
 
 namespace Xease.UI
 {
+    /// <summary>消息面板在同一实例的多次显示之间复用列表。</summary>
     [UIBaseHandler(UIPanelName.UIMsgList)]
     public partial class UIMsgListPanel : UIPanelBase
     {
-        private LoopScroll<MsgData, UIMsgItem> _mailLoop;
-        
+        //////////////////////////////////////////////////////////////////////////
+        /// UIPanelBase:override
+
         public override void InitializeParams(UIParams uiParam)
         {
             base.InitializeParams(uiParam);
@@ -28,37 +30,45 @@ namespace Xease.UI
             yield break;
         }
         
+        /// <summary>控件绑定后创建一次列表并注册点击。</summary>
         public override void onCreate()
         {
             base.onCreate();
+            _mailLoop = new LoopScroll<MsgData, UIMsgItem>(Scroller, this);
+            _mailLoop.SetClickFunc(OnMailClick);
         }
 
+        /// <summary>首次显示和遮挡恢复时重新填充消息。</summary>
         public override void onShow(object[] objs)
         {
             base.onShow(objs);
-            
-            _mailLoop = new LoopScroll<MsgData, UIMsgItem>(Scroller, this);
-            _mailLoop.SetClickFunc(OnMailClick);
-            
+
             noDataTipsTxt.gameObject.SetActive(false);
             confirmBtnBtn.gameObject.SetActive(false);
 
             RefreshMailList();
         }
 
+        /// <summary>隐藏时归还可见项，保留列表供恢复时使用。</summary>
         public override void onHide()
         {
             base.onHide();
             _mailLoop.ClearList();
         }
 
+        /// <summary>关闭面板时释放列表持有的节点和回调。</summary>
         public override void OnDestroy()
         {
+            _mailLoop?.Dispose();
+            _mailLoop = null;
             base.OnDestroy();
         }
-        
 
-        
+        //////////////////////////////////////////////////////////////////////////
+        /// This:
+
+        private LoopScroll<MsgData, UIMsgItem> _mailLoop; // 生命周期跟随当前面板实例
+
         public void OnClickbreakBtnBtn(GameObject obj)
         {
             Hide();

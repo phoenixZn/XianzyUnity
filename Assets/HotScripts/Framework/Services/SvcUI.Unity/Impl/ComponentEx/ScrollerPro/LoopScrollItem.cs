@@ -7,21 +7,34 @@ using Object = UnityEngine.Object;
 namespace Xease.UI
 {
     /// <summary>
-    /// 循环列表的一项。按节点名把子物体填进字段，点击走 UIEventListener。
-    /// 归还引用池时走 OnRecycle。
+    /// 列表项的控件和点击只绑定一次，组、数据索引及所属界面随每次显示更新。
     /// </summary>
     public class LoopScrollItem : IReference
     {
+        //////////////////////////////////////////////////////////////////////////
+        /// IReference:
+
+        /// <summary>归还当前列表的缓存时，供子类清理本次绑定的临时状态。</summary>
+        public virtual void OnRecycle()
+        {
+        }
+
+        //////////////////////////////////////////////////////////////////////////
+        /// This:
+
         public int index = -1; // 数据索引，未绑定为 -1
-        public GroupBase groupBase;
-        public int groupIndex => groupBase.groupIndex;
-        public int groupStart => groupBase.groupStart;
-        public GameObject gameObject;
-        public ILoopScroll loopScroll;
+        public GroupBase groupBase; // 显示期间的实际组实例
+        /// <summary>当前数据组号，未绑定时为 -1。</summary>
+        public int groupIndex => groupBase == null ? -1 : groupBase.groupIndex;
+        /// <summary>组首项数据索引，未绑定时为 -1。</summary>
+        public int groupStart => groupBase == null ? -1 : groupBase.groupStart;
+        public GameObject gameObject; // 随此项一起复用的节点
+        public ILoopScroll loopScroll; // 绑定中的列表，回收后清空
         public GameObject selectGo; // 选中态节点，名字需与字段一致以便自动绑定
         public GameObject normalGo; // 未选中态节点
 
-        protected UIBase OwnerUI; // 所属界面，Init 时写入
+        protected UIBase OwnerUI; // 初始化和每次显示时写入，回收时清空
+        private bool _shown; // 隐藏回调开始前即停止接收点击
 
         /// <summary>
         /// 绑定列表、节点和所属 UI，并注册点击。
@@ -32,8 +45,57 @@ namespace Xease.UI
             this.gameObject = gameObject;
             OwnerUI = uiBase;
             AutoReference(gameObject.transform, this);
-            UIEventListener.OnClick(this.gameObject).AddListener(OnItemClick);
+            UIEventListener.OnClick(gameObject).AddListener(DispatchClick);
             OnInit();
+        }
+
+        // 节点已完成排版，再开放点击和显示回调，避免观察到上一次绑定。
+        internal void Bind(ILoopScroll owner, UIBase ui, GroupBase group, int dataIndex)
+        {
+            loopScroll = owner;
+            OwnerUI = ui;
+            groupBase = group;
+            index = dataIndex;
+            gameObject.name = dataIndex.ToString();
+            _shown = true;
+            gameObject.SetActive(true);
+            OnShow();
+        }
+
+        // 归还职责由列表统一执行，子类无需调用基类清理方法。
+        internal void Recycle(Transform parent)
+        {
+            _shown = false;
+            OnHide();
+            OnRecycle();
+            if (gameObject != null)
+            {
+                gameObject.SetActive(false);
+                if (parent != null)
+                    gameObject.transform.SetParent(parent, false);
+            }
+
+            index = -1;
+            groupBase = null;
+            OwnerUI = null;
+            loopScroll = null;
+        }
+
+        // 最终释放时才解绑一次性事件，并允许子类在销毁节点前清理子控件。
+        internal void Release()
+        {
+            if (gameObject != null)
+                UIEventListener.OnClick(gameObject).RemoveListener(DispatchClick);
+            Dispose();
+            if (gameObject != null)
+                Object.Destroy(gameObject);
+            gameObject = null;
+        }
+
+        private void DispatchClick(GameObject obj)
+        {
+            if (_shown)
+                OnItemClick(obj);
         }
 
         /// <summary>
@@ -97,8 +159,8 @@ namespace Xease.UI
         /// </summary>
         public virtual void OnItemClick(GameObject obj)
         {
-            loopScroll.OnItemSelect(index);
-            loopScroll.OnItemClick(index);
+            if (_shown)
+                loopScroll.SetSelect(index);
         }
 
         /// <summary>
@@ -126,7 +188,7 @@ namespace Xease.UI
         /// </summary>
         public void SetSize(Vector2 size)
         {
-            loopScroll.SetSize(index, size);
+            loopScroll?.SetSize(index, size);
         }
 
         /// <summary>
@@ -134,7 +196,7 @@ namespace Xease.UI
         /// </summary>
         public void SetSizeX(int x)
         {
-            loopScroll.SetSizeX(index, x);
+            loopScroll?.SetSizeX(index, x);
         }
 
         /// <summary>
@@ -142,7 +204,7 @@ namespace Xease.UI
         /// </summary>
         public void SetSizeY(int y)
         {
-            loopScroll.SetSizeY(index, y);
+            loopScroll?.SetSizeY(index, y);
         }
 
         /// <summary>
@@ -150,25 +212,6 @@ namespace Xease.UI
         /// </summary>
         public void OnCreate()
         {
-        }
-
-        /// <summary>
-        /// 归还引用池：隐藏并挂回列表节点，重置变换。
-        /// </summary>
-        public virtual void OnRecycle()
-        {
-            if (gameObject == null)
-                return;
-
-            var rect = gameObject.transform as RectTransform;
-            gameObject.SetActive(false);
-            if (groupBase == null || rect == null)
-                return;
-
-            rect.SetParent(groupBase.scrollerPro.transform);
-            rect.localPosition = Vector3.zero;
-            rect.localRotation = Quaternion.identity;
-            rect.localScale = Vector3.one;
         }
 
         /// <summary>

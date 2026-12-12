@@ -357,15 +357,18 @@ namespace EnhancedUI.EnhancedScroller
                 if (_scrollPosition != value)
                 {
                     _scrollPosition = value;
+                    // 长列表缩短到一屏以内时滚动范围归零，仍需把内容复位。
+                    var normalized = NormalizedScrollPosition;
+                    _awaitingPositionFeedback = true;
                     if (scrollDirection == ScrollDirectionEnum.Vertical)
                     {
                         // set the vertical position
-                        _scrollRect.verticalNormalizedPosition = 1f - (_scrollPosition / ScrollSize);
+                        _scrollRect.verticalNormalizedPosition = 1f - normalized;
                     }
                     else
                     {
                         // set the horizontal position
-                        _scrollRect.horizontalNormalizedPosition = (_scrollPosition / ScrollSize);
+                        _scrollRect.horizontalNormalizedPosition = normalized;
                     }
 
                     // flag that we need to refresh
@@ -396,8 +399,8 @@ namespace EnhancedUI.EnhancedScroller
         {
             get
             {
-                var scrollPosition = ScrollPosition;
-                return (scrollPosition <= 0 ? 0 : _scrollPosition / ScrollSize);
+                var size = ScrollSize;
+                return size > 0 ? _scrollPosition / size : 0;
             }
         }
 
@@ -584,7 +587,8 @@ namespace EnhancedUI.EnhancedScroller
         {
             get
             {
-                return _activeCellViewsStartIndex % NumberOfCells;
+                var count = NumberOfCells;
+                return count > 0 ? _activeCellViewsStartIndex % count : -1;
             }
         }
 
@@ -595,7 +599,8 @@ namespace EnhancedUI.EnhancedScroller
         {
             get
             {
-                return _activeCellViewsEndIndex % NumberOfCells;
+                var count = NumberOfCells;
+                return count > 0 ? _activeCellViewsEndIndex % count : -1;
             }
         }
 
@@ -746,6 +751,56 @@ namespace EnhancedUI.EnhancedScroller
             _RefreshActive();
         }
 
+        // 用新累计尺寸直接定位到指定数据组及其像素偏移，避免重排时先绑定列表头再跳回。
+        internal void ReloadAt(int dataIndex, float offset)
+        {
+            _reloadData = false;
+            _layoutGroup.spacing = spacing;
+            _RecycleAllCells();
+            _Resize(false, dataIndex, offset);
+        }
+
+        // 在非循环列表中局部改尺寸或追加。循环副本、待重载或缓存不匹配时交回完整重排。
+        internal bool TryUpdateCells(int previousCount, int firstChanged, int lastChanged)
+        {
+            if (loop || _lastLoop || _reloadData || _updateSpacing || _layoutGroup.spacing != spacing ||
+                _cellViewSizeArray.Count != previousCount || _cellViewOffsetArray.Count != previousCount)
+                return false;
+
+            var count = NumberOfCells;
+            if (count < previousCount || firstChanged < 0 || firstChanged > previousCount ||
+                lastChanged < firstChanged || lastChanged >= count || (count > previousCount && lastChanged != count - 1))
+                return false;
+
+            // 更改视口前的组时保持原组内偏移。追加完整组不改变任何旧组的起点。
+            var anchor = firstChanged < previousCount ? GetCellViewIndexAtPosition(_scrollPosition) : 0;
+            var position = _scrollPosition;
+            if (firstChanged < anchor)
+                position -= GetScrollPositionForCellViewIndex(anchor, CellViewPositionEnum.Before);
+
+            // 活动组必须连续。变化区间与视口相交时从尾部回收，未满的旧尾组也按原范围归还。
+            if (lastChanged >= _activeCellViewsStartIndex)
+            {
+                while (_activeCellViews.Count > 0 && _activeCellViews.Last().cellIndex >= firstChanged)
+                    _RecycleCell(_activeCellViews.Last());
+            }
+
+            if (lastChanged == count - 1)
+                _AddCellViewSizes(firstChanged, count);
+            else
+                _UpdateCellViewSizes(firstChanged, lastChanged);
+            _UpdateContainerSize();
+
+            // 内容或内边距缩短时由 setter 限制范围。长度改变后的归一化回传仍需保护精确行边界。
+            if (firstChanged < anchor)
+                position += GetScrollPositionForCellViewIndex(anchor, CellViewPositionEnum.Before);
+            ScrollPosition = position;
+            _awaitingPositionFeedback = true;
+            _ResetVisibleCellViews();
+            ScrollbarVisibility = scrollbarVisibility;
+            return true;
+        }
+
         /// <summary>
         /// This calls the RefreshCellView method on each active cell.
         /// If you override the RefreshCellView method in your cells
@@ -868,6 +923,27 @@ namespace EnhancedUI.EnhancedScroller
             bool forceCalculateRange = false
             )
         {
+            if (dataIndex < 0 || dataIndex >= NumberOfCells)
+                return;
+
+            if (_currentTween != null)
+                CancelTween();
+            var target = GetJumpPosition(dataIndex, scrollerOffset, cellOffset, useSpacing, loopJumpDirection);
+            if (target == _scrollPosition || tweenType == TweenType.immediate || tweenTime <= 0)
+            {
+                SetScrollPositionImmediately(target);
+                jumpComplete?.Invoke();
+                return;
+            }
+
+            _currentTween = TweenPosition(tweenType, tweenTime, ScrollPosition, target, jumpComplete, forceCalculateRange);
+            StartCoroutine(_currentTween);
+        }
+
+        // 内置补间与业务动画共用累计尺寸、循环方向和偏移规则，目标始终为滚动距离。
+        internal float GetJumpPosition(int dataIndex, float scrollerOffset, float cellOffset,
+            bool useSpacing, LoopJumpDirectionEnum loopJumpDirection)
+        {
             var cellOffsetPosition = 0f;
 
             if (cellOffset != 0)
@@ -892,7 +968,7 @@ namespace EnhancedUI.EnhancedScroller
 
             if (scrollerOffset == 1f)
             {
-                cellOffsetPosition += padding.bottom;
+                cellOffsetPosition += scrollDirection == ScrollDirectionEnum.Vertical ? padding.bottom : padding.right;
             }
 
             // cache the offset for quicker calculation
@@ -1032,19 +1108,11 @@ namespace EnhancedUI.EnhancedScroller
 				// not looping, so just get the scroll position from the dataIndex
                 newScrollPosition = GetScrollPositionForDataIndex(dataIndex, CellViewPositionEnum.Before) + offset;
 
-                // clamp the scroll position to a valid location
-                newScrollPosition = Mathf.Clamp(newScrollPosition - (useSpacing ? spacing : 0), 0, ScrollSize);
+                if (useSpacing)
+                    newScrollPosition -= spacing;
             }
 
-            // ignore the jump if the scroll position hasn't changed
-            if (newScrollPosition == _scrollPosition)
-            {
-                if (jumpComplete != null) jumpComplete();
-                return;
-            }
-
-            // start tweening
-            StartCoroutine(TweenPosition(tweenType, tweenTime, ScrollPosition, newScrollPosition, jumpComplete, forceCalculateRange));
+            return Mathf.Clamp(newScrollPosition, 0, ScrollSize);
         }
 
         /// <summary>
@@ -1054,6 +1122,7 @@ namespace EnhancedUI.EnhancedScroller
         public void Snap()
         {
             if (NumberOfCells == 0) return;
+            CancelTween();
 
             // set snap jumping to true so other events won't process while tweening
             _snapJumping = true;
@@ -1281,6 +1350,10 @@ namespace EnhancedUI.EnhancedScroller
         /// </summary>
         public float _scrollPosition;
 
+        private bool _awaitingPositionFeedback; // 仅核对程序写入位置后的首次 ScrollRect 回传
+        private const float NormalizedPositionError = 2.3841858e-7f; // 单精度归一化和纵向反向换算的舍入余量
+        private const float MaxPositionError = 0.01f; // 像素误差上限，避免长列表的相对误差吞掉真实位移
+
         /// <summary>
         /// The list of cell views that are currently being displayed
         /// </summary>
@@ -1425,17 +1498,17 @@ namespace EnhancedUI.EnhancedScroller
         /// It also sets up the loop triggers and positions and initializes the cell views.
         /// </summary>
         /// <param name="keepPosition">If true, then the scroller will try to go back to the position it was at before the resize</param>
-        private void _Resize(bool keepPosition)
+        private void _Resize(bool keepPosition, int anchor = -1, float anchorOffset = 0f)
         {
             // cache the original position
             var originalScrollPosition = _scrollPosition;
 
-            // clear out the list of cell view sizes and create a new list
-            _cellViewSizeArray.Clear();
-            var offset = _AddCellViewSizes();
+            // 组数只在本轮计算开始时查询，循环副本复用首轮的尺寸。
+            _AddCellViewSizes(0, NumberOfCells);
+            var offset = _singleLoopGroupSize;
 
             // if looping, we need to create three sets of size data
-            if (loop)
+            if (loop && offset > 0)
             {
                 var cellCount = _cellViewSizeArray.Count;
 
@@ -1458,23 +1531,37 @@ namespace EnhancedUI.EnhancedScroller
                 _DuplicateCellViewSizes(2, cellCount);
             }
 
-            // calculate the offsets of each cell view
-            _CalculateCellViewOffsets();
-
-            // set the size of the active cell view container based on the number of cell views there are and each of their sizes
-            if (scrollDirection == ScrollDirectionEnum.Vertical)
-                _container.sizeDelta = new Vector2(_container.sizeDelta.x, _cellViewOffsetArray.Last() + padding.top + padding.bottom);
-            else
-                _container.sizeDelta = new Vector2(_cellViewOffsetArray.Last() + padding.left + padding.right, _container.sizeDelta.y);
+            _UpdateContainerSize();
 
             // if looping, set up the loop positions and triggers
-            if (loop)
+            if (loop && offset > 0)
             {
                 _loopFirstScrollPosition = GetScrollPositionForCellViewIndex(_loopFirstCellIndex, CellViewPositionEnum.Before) + (spacing * 0.5f);
                 _loopLastScrollPosition = GetScrollPositionForCellViewIndex(_loopLastCellIndex, CellViewPositionEnum.After) - ScrollRectSize + (spacing * 0.5f);
 
                 _loopFirstJumpTrigger = _loopFirstScrollPosition - ScrollRectSize;
                 _loopLastJumpTrigger = _loopLastScrollPosition + ScrollRectSize;
+            }
+
+            // 空表不参与循环定位。重新填充前隐藏旧占位，避免布局残留上次的高度或宽度。
+            if (_cellViewOffsetArray.Count == 0)
+            {
+                _firstPadder.gameObject.SetActive(false);
+                _lastPadder.gameObject.SetActive(false);
+                ScrollPosition = 0;
+                ScrollbarVisibility = scrollbarVisibility;
+                return;
+            }
+
+            // 先恢复锚点再计算可见范围。循环模式以中间副本为基准。
+            if (anchor >= 0)
+            {
+                var cell = Mathf.Min(anchor, NumberOfCells - 1) + (loop ? _loopFirstCellIndex : 0);
+                var position = GetScrollPositionForCellViewIndex(cell, CellViewPositionEnum.Before) + anchorOffset;
+                ScrollPosition = Mathf.Clamp(position, 0, ScrollSize);
+                _ResetVisibleCellViews();
+                ScrollbarVisibility = scrollbarVisibility;
+                return;
             }
 
             // create the visibile cells
@@ -1512,24 +1599,40 @@ namespace EnhancedUI.EnhancedScroller
             ReloadData(NormalizedScrollPosition);
         }
 
-        /// <summary>
-        /// Creates a list of cell view sizes for faster access
-        /// </summary>
-        /// <returns></returns>
-        private float _AddCellViewSizes()
+        // 保留未变的前缀，同一次遍历写入组尺寸和累计偏移。间距归在后一组，首组除外。
+        private void _AddCellViewSizes(int start, int count)
         {
-            var offset = 0f;
-			_singleLoopGroupSize = 0;
-            // add a size for each row in our data based on how many the delegate tells us to create
-            for (var i = 0; i < NumberOfCells; i++)
+            _cellViewSizeArray.Count = _cellViewOffsetArray.Count = start;
+            var offset = _cellViewOffsetArray.Last();
+            var gap = _layoutGroup.spacing;
+            for (var i = start; i < count; i++)
             {
-                // add the size of this cell based on what the delegate tells us to use. Also add spacing if this cell isn't the first one
-                _cellViewSizeArray.Add(_delegate.GetCellViewSize(this, i) + (i == 0 ? 0 : _layoutGroup.spacing));
-				_singleLoopGroupSize += _cellViewSizeArray[_cellViewSizeArray.Count - 1];
-                offset += _cellViewSizeArray[_cellViewSizeArray.Count - 1];
+                var size = _delegate.GetCellViewSize(this, i) + (i == 0 ? 0 : gap);
+                _cellViewSizeArray.Add(size);
+                offset += size;
+                _cellViewOffsetArray.Add(offset);
             }
+            _singleLoopGroupSize = offset;
+        }
 
-            return offset;
+        // 仅重新测量变动区间。后续组复用原尺寸，按原顺序累加以避免多次修改带来的浮点漂移。
+        private void _UpdateCellViewSizes(int first, int last)
+        {
+            var gap = _layoutGroup.spacing;
+            var sizes = _cellViewSizeArray.data;
+            var offsets = _cellViewOffsetArray.data;
+            var offset = first == 0 ? 0f : offsets[first - 1];
+            for (var i = first; i < _cellViewSizeArray.Count; i++)
+            {
+                if (i <= last)
+                    sizes[i] = _delegate.GetCellViewSize(this, i) + (i == 0 ? 0 : gap);
+                offset += sizes[i];
+                // 已覆盖全部变化，且累计偏移与旧值汇合，剩余各组也不会移动。
+                if (i >= last && offset == offsets[i])
+                    return;
+                offsets[i] = offset;
+            }
+            _singleLoopGroupSize = offset;
         }
 
         /// <summary>
@@ -1539,27 +1642,28 @@ namespace EnhancedUI.EnhancedScroller
         /// <param name="cellCount">How many cells to copy</param>
         private void _DuplicateCellViewSizes(int numberOfTimes, int cellCount)
         {
+            // 每个副本的首组与前一副本的末组之间也要留出间距。
+            var offset = _cellViewOffsetArray.Last();
+            var gap = _layoutGroup.spacing;
             for (var i = 0; i < numberOfTimes; i++)
             {
                 for (var j = 0; j < cellCount; j++)
                 {
-                    _cellViewSizeArray.Add(_cellViewSizeArray[j] + (j == 0 ? _layoutGroup.spacing : 0));
+                    var size = _cellViewSizeArray[j] + (j == 0 ? gap : 0);
+                    _cellViewSizeArray.Add(size);
+                    offset += size;
+                    _cellViewOffsetArray.Add(offset);
                 }
             }
         }
 
-        /// <summary>
-        /// Calculates the offset of each cell, accumulating the values from previous cells
-        /// </summary>
-        private void _CalculateCellViewOffsets()
+        // 内边距只计入容器总长，不写入组间累计偏移。
+        private void _UpdateContainerSize()
         {
-            _cellViewOffsetArray.Clear();
-            var offset = 0f;
-            for (var i = 0; i < _cellViewSizeArray.Count; i++)
-            {
-                offset += _cellViewSizeArray[i];
-                _cellViewOffsetArray.Add(offset);
-            }
+            if (scrollDirection == ScrollDirectionEnum.Vertical)
+                _container.sizeDelta = new Vector2(_container.sizeDelta.x, _cellViewOffsetArray.Last() + padding.top + padding.bottom);
+            else
+                _container.sizeDelta = new Vector2(_cellViewOffsetArray.Last() + padding.left + padding.right, _container.sizeDelta.y);
         }
 
         /// <summary>
@@ -1596,7 +1700,6 @@ namespace EnhancedUI.EnhancedScroller
 
             // go through each previous active cell and recycle it if it no longer falls in the range
             var i = 0;
-            SmallList<int> remainingCellIndices = new SmallList<int>();
             while (i < _activeCellViews.Count)
             {
                 if (_activeCellViews[i].cellIndex < startIndex || _activeCellViews[i].cellIndex > endIndex)
@@ -1605,51 +1708,22 @@ namespace EnhancedUI.EnhancedScroller
                 }
                 else
                 {
-                    // this cell index falls in the new range, so we add its
-                    // index to the reusable list
-                    remainingCellIndices.Add(_activeCellViews[i].cellIndex);
                     i++;
                 }
             }
 
-            if (remainingCellIndices.Count == 0)
+            if (_activeCellViews.Count == 0)
             {
-                // there were no previous active cells remaining,
-                // this list is either brand new, or we jumped to
-                // an entirely different part of the list.
-                // just add all the new cell views
-
                 for (i = startIndex; i <= endIndex; i++)
-                {
                     _AddCellView(i, ListPositionEnum.Last);
-                }
             }
             else
             {
-                // we are able to reuse some of the previous
-                // cell views
-
-                // first add the views that come before the
-                // previous list, going backward so that the
-                // new views get added to the front
-                for (i = endIndex; i >= startIndex; i--)
-                {
-                    if (i < remainingCellIndices.First())
-                    {
-                        _AddCellView(i, ListPositionEnum.First);
-                    }
-                }
-
-                // next add teh views that come after the
-                // previous list, going forward and adding
-                // at the end of the list
-                for (i = startIndex; i <= endIndex; i++)
-                {
-                    if (i > remainingCellIndices.Last())
-                    {
-                        _AddCellView(i, ListPositionEnum.Last);
-                    }
-                }
+                // 回收范围外的组后，剩余物理组仍按索引连续排列，直接补齐两端。
+                for (i = _activeCellViews.First().cellIndex - 1; i >= startIndex; i--)
+                    _AddCellView(i, ListPositionEnum.First);
+                for (i = _activeCellViews.Last().cellIndex + 1; i <= endIndex; i++)
+                    _AddCellView(i, ListPositionEnum.Last);
             }
 
             // update the start and end indices
@@ -1678,8 +1752,11 @@ namespace EnhancedUI.EnhancedScroller
         {
             if (cellViewWillRecycle != null) cellViewWillRecycle(cellView);
 
-            // remove the cell view from the active list
-            _activeCellViews.Remove(cellView);
+            // 增量重排连续回收尾组时直接弹出，避免每次都从首组查找。
+            if (ReferenceEquals(_activeCellViews.Last(), cellView))
+                _activeCellViews.RemoveEnd();
+            else
+                _activeCellViews.Remove(cellView);
 
             // add the cell view to the recycled list
             _recycledCellViews.Add(cellView);
@@ -1705,10 +1782,11 @@ namespace EnhancedUI.EnhancedScroller
         /// <param name="listPosition">Whether to add the cell to the beginning or the end</param>
         private void _AddCellView(int cellIndex, ListPositionEnum listPosition)
         {
-            if (NumberOfCells == 0) return;
+            var count = NumberOfCells;
+            if (count == 0) return;
 
             // get the dataIndex. Modulus is used in case of looping so that the first set of cells are ignored
-            var dataIndex = cellIndex % NumberOfCells;
+            var dataIndex = cellIndex % count;
             // request a cell view from the delegate
             var cellView = _delegate.GetCellView(this, dataIndex, cellIndex);
 
@@ -1786,6 +1864,9 @@ namespace EnhancedUI.EnhancedScroller
         /// </summary>
         private void _RefreshActive()
         {
+            if (NumberOfCells == 0)
+                return;
+
             //_refreshActive = false;
 
             int startIndex;
@@ -1835,7 +1916,7 @@ namespace EnhancedUI.EnhancedScroller
 
             // calculate each index based on the positions
             startIndex = GetCellViewIndexAtPosition(startPosition);
-            endIndex = GetCellViewIndexAtPosition(endPosition);
+            endIndex = _GetCellIndexAtPosition(endPosition, 0, _cellViewOffsetArray.Count - 1, true);
         }
 
         /// <summary>
@@ -1846,7 +1927,7 @@ namespace EnhancedUI.EnhancedScroller
         /// <param name="startIndex">The first index of the range</param>
         /// <param name="endIndex">The last index of the rnage</param>
         /// <returns></returns>
-        private int _GetCellIndexAtPosition(float position, int startIndex, int endIndex)
+        private int _GetCellIndexAtPosition(float position, int startIndex, int endIndex, bool atEnd = false)
         {
             // if the range is invalid, then we found our index, return the start index
             if (startIndex >= endIndex) return startIndex;
@@ -1854,13 +1935,13 @@ namespace EnhancedUI.EnhancedScroller
             // determine the middle point of our binary search
             var middleIndex = (startIndex + endIndex) / 2;
 
-            // if the middle index is greater than the position, then search the last
-            // half of the binary tree, else search the first half
+            // 可见区采用左闭右开区间。零间距时，组交界处的起点属于后一组，终点属于前一组。
             var pad = scrollDirection == ScrollDirectionEnum.Vertical ? padding.top : padding.left;
-            if ((_cellViewOffsetArray[middleIndex] + pad) >= (position + (pad == 0 ? 0 : 1.00001f)))
-                return _GetCellIndexAtPosition(position, startIndex, middleIndex);
+            var boundary = _cellViewOffsetArray[middleIndex] + pad;
+            if (atEnd ? boundary >= position : boundary > position)
+                return _GetCellIndexAtPosition(position, startIndex, middleIndex, atEnd);
             else
-                return _GetCellIndexAtPosition(position, middleIndex + 1, endIndex);
+                return _GetCellIndexAtPosition(position, middleIndex + 1, endIndex, atEnd);
         }
 
         /// <summary>
@@ -2081,7 +2162,7 @@ namespace EnhancedUI.EnhancedScroller
 		/// <summary>
         /// Fired at the end of the frame.
         /// </summary>
-        void LateUpdate()
+        protected virtual void LateUpdate()
         {
 			// if maxVelocity is not zero, we can set the speed cap based on the scroll direction
 			if (maxVelocity > 0)
@@ -2103,8 +2184,10 @@ namespace EnhancedUI.EnhancedScroller
             _scrollRect.onValueChanged.AddListener(_ScrollRect_OnValueChanged);
         }
 
-        void OnDisable()
+        /// <summary>组件禁用时停止内置跳转并移除滚动监听。</summary>
+        protected virtual void OnDisable()
         {
+            CancelTween();
             // when the scroller is disabled, remove the listener
             _scrollRect.onValueChanged.RemoveListener(_ScrollRect_OnValueChanged);
         }
@@ -2115,13 +2198,16 @@ namespace EnhancedUI.EnhancedScroller
         /// <param name="val">The scroll rect's value</param>
         private void _ScrollRect_OnValueChanged(Vector2 val)
         {
-            // set the internal scroll position
-            if (scrollDirection == ScrollDirectionEnum.Vertical)
-                _scrollPosition = (1f - val.y) * ScrollSize;
-            else
-                _scrollPosition = val.x * ScrollSize;
-            //_refreshActive = true;
-            _scrollPosition = Mathf.Clamp(_scrollPosition, 0, ScrollSize);
+            var range = ScrollSize;
+            var normalizedPosition = scrollDirection == ScrollDirectionEnum.Vertical ? 1f - val.y : val.x;
+            var position = Mathf.Clamp(normalizedPosition * range, 0, range);
+
+            // 归一化往返可能把精确的组边界向前或向后移一点。误差取决于整个滚动范围，
+            // 仅在回传符合舍入余量时保留原像素值，后续拖动仍按左闭右开的可见区间判断。
+            var tolerance = Mathf.Min(MaxPositionError, range * NormalizedPositionError);
+            if (!_awaitingPositionFeedback || Mathf.Abs(position - _scrollPosition) > tolerance)
+                _scrollPosition = position;
+            _awaitingPositionFeedback = false;
 
             // call the handler if it exists
             if (scrollerScrolled != null) scrollerScrolled(this, val, _scrollPosition);
@@ -2213,6 +2299,7 @@ namespace EnhancedUI.EnhancedScroller
             easeInOutElastic
         }
 
+        private IEnumerator _currentTween; // 当前跳转协程，取消时仅停止本次跳转
         private float _tweenTimeLeft;
         private bool _tweenPauseToggledOff;
         private float _tweenPauseNewTweenTime;
@@ -2302,6 +2389,7 @@ namespace EnhancedUI.EnhancedScroller
                 }
             }
 
+            _currentTween = null;
             if (_interruptTween)
             {
                 // the tween was interrupted so we need to set the flag and call the tweening changed delegate.
@@ -2310,8 +2398,11 @@ namespace EnhancedUI.EnhancedScroller
                 _interruptTween = false;
 
                 // reset the snapJumping and scroller inertia
-                _snapJumping = false;
-                _scrollRect.inertia = _snapInertia;
+                if (_snapJumping)
+                {
+                    _snapJumping = false;
+                    _scrollRect.inertia = _snapInertia;
+                }
 
                 IsTweening = false;
                 if (scrollerTweeningChanged != null) scrollerTweeningChanged(this, false);
@@ -2327,13 +2418,32 @@ namespace EnhancedUI.EnhancedScroller
                     _RefreshActive();
                 }
 
-                // the tween jump is complete, so we fire the delegate
-                if (tweenComplete != null) tweenComplete();
-
                 // fire the delegate for the tween ending
                 IsTweening = false;
                 if (scrollerTweeningChanged != null) scrollerTweeningChanged(this, false);
+
+                // 回调可能立即发起下一次跳转，先清理本次状态。
+                if (tweenComplete != null) tweenComplete();
             }
+        }
+
+        // 取消跳转时不触发旧完成回调。吸附期间临时关闭的惯性需要一并恢复。
+        internal void CancelTween()
+        {
+            if (_currentTween == null)
+                return;
+
+            StopCoroutine(_currentTween);
+            _currentTween = null;
+            _interruptTween = false;
+            _tweenPauseToggledOff = false;
+            if (_snapJumping)
+            {
+                _snapJumping = false;
+                _scrollRect.inertia = _snapInertia;
+            }
+            IsTweening = false;
+            scrollerTweeningChanged?.Invoke(this, false);
         }
 
 
