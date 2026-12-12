@@ -17,10 +17,10 @@ namespace PureGameEnv
         // 尚未回车的半行
         readonly StringBuilder _line = new StringBuilder();
 
-        /// <summary>在 GameEntryInit 之前接上标准输出日志。</summary>
-        public void Install()
+        /// <summary>接上标准输出。验收模式由固定命令驱动，禁用重定向自动登入。</summary>
+        public void Install(bool smokeFlow)
         {
-            ConsoleHostBridge.IsInputRedirected = IsInputRedirected();
+            ConsoleHostBridge.IsInputRedirected = !smokeFlow && IsInputRedirected();
             ConsoleHostBridge.BindWrite(Console.WriteLine);
             ConsoleHostBridge.Write("PureGameEnv cli");
         }
@@ -34,10 +34,17 @@ namespace PureGameEnv
                 GameSession.RequestQuit();
             };
 
+            // 保留旧管道演示，仅首次到达主页时自动提交开战。交互和验收不走该分支。
+            var autoStart = ConsoleHostBridge.IsInputRedirected;
             while (!GameSession.QuitRequested)
             {
                 PollKeys();
                 GameSession.Tick(entry);
+                if (autoStart && ((GEnvProduct)GEnv.Inst).FlowInteraction.Read().StartBattle.IsAvailable)
+                {
+                    autoStart = false;
+                    HostCommands.Submit(HostCommands.StartBattle);
+                }
                 if (GameSession.QuitRequested)
                     break;
                 Thread.Sleep(FrameWaitMs);

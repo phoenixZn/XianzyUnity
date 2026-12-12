@@ -1,10 +1,12 @@
-using Xease.CoreGame;
-
 namespace Xease
 {
-    
-    public class EnvMainState : EnvStateBase, IEnvUpdate
+    /// <summary>主页停留至玩家提交动作，由状态生命周期控制面板显隐。</summary>
+    public class EnvMainState : EnvStateBase
     {
+        //////////////////////////////////////////////////////////////////////////
+        /// EnvStateBase:override
+
+        /// <summary>进入主页时显示主面板。</summary>
         public override void Enter(EnvStateBase fromState)
         {
             base.Enter(fromState);
@@ -14,25 +16,13 @@ namespace Xease
 #endif
         }
         
+        /// <summary>离开主页时关闭主面板。</summary>
         public override void Leave(EnvStateBase toState)
         {
 #if !CONSOLE_CLIENT
             G.UI.Hide(UIPanelName.UIMain);
 #endif
             base.Leave(toState);
-        }
-        
-        public void EnvUpdate(float dt, float dt_unscaled)
-        {
-        }
-        
-        public override string CheckTransitions()
-        {
-#if CONSOLE_CLIENT
-            return EnvStateID.ES_Battle;
-#else
-            return null;
-#endif
         }
     }
 }

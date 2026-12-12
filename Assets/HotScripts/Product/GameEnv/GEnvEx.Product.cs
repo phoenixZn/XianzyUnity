@@ -9,7 +9,10 @@ namespace Xease
     public class GEnvProduct : GEnv
     {
         //////////////////////////////////////////////////////////////////////////
-        /// This：
+        /// This:
+
+        /// <summary>本环境的主流程查询和动作提交入口。</summary>
+        public FlowInteraction FlowInteraction { get; private set; }
 
         /// <summary>
         /// 用注入的环境参数构造产品环境。
@@ -20,7 +23,7 @@ namespace Xease
         }
 
         //////////////////////////////////////////////////////////////////////////
-        /// GEnv：override
+        /// GEnv:override
 
         protected override void Inner_CreateServices()
         {
@@ -61,6 +64,8 @@ namespace Xease
         protected override void Inner_CreateManagers()
         {
             base.Inner_CreateManagers();
+            // 在首个状态进入之前装配，所有宿主都使用当前环境的管理器。
+            FlowInteraction = new FlowInteraction(EnvStateMng, Modules.GetModule<ModuleWorlds>());
 
             Dictionary<string, EnvStateBase> states = new()
             {

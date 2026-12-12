@@ -7,9 +7,13 @@ using UnityEngine;
 
 namespace Xease.UI
 {
+    /// <summary>主页面板。开战资格和状态切换由当前游戏环境的交互对象处理。</summary>
     [UIBaseHandler(UIPanelName.UIMain)]
     public partial class UIMainPanel : UIPanelBase
     {
+        //////////////////////////////////////////////////////////////////////////
+        /// UIPanelBase:override
+
         public override void InitializeParams(UIParams uiParam)
         {
             base.InitializeParams(uiParam);
@@ -28,9 +32,12 @@ namespace Xease.UI
             base.onCreate();
         }
 
+        /// <summary>每次显示主页时刷新开战按钮，包括从面板栈恢复时。</summary>
         public override void onShow(object[] objs)
         {
             base.onShow(objs);
+            var flow = ((GEnvProduct)GEnv.Inst).FlowInteraction;
+            StartBtnBtn.interactable = flow.Read().StartBattle.IsAvailable;
         }
 
         public override void onHide()
@@ -42,9 +49,10 @@ namespace Xease.UI
         {
             base.OnDestroy();
         }
-        
 
-        
+        //////////////////////////////////////////////////////////////////////////
+        /// This:
+
         public void OnClickTestBtn(GameObject obj)
         {
             G.UI.Show(UIPanelName.UIMsgList);
@@ -69,10 +77,14 @@ namespace Xease.UI
         }
         
         
+        /// <summary>提交开战意图，面板显隐由环境状态管理。</summary>
         public void OnClickStartBtnBtn(GameObject obj)
         {
-            Hide();
-            GEnv.Inst.EnvStateMng.ChangeEnvState(EnvStateID.ES_Battle);
+            // ClickEventTrigger 独立于按钮的 interactable，点击时仍须重新校验。
+            var flow = ((GEnvProduct)GEnv.Inst).FlowInteraction;
+            var result = flow.Submit(FlowAction.StartBattle);
+            if (result.Status != FlowStatus.Applied)
+                FlowFeedback.Show(mOwnerMng.root.canvas, result);
         }
         
         

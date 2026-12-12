@@ -7,9 +7,13 @@ using UnityEngine;
 
 namespace Xease.UI
 {
+    /// <summary>战斗面板。返回资格和状态切换由当前游戏环境的交互对象处理。</summary>
     [UIBaseHandler(UIPanelName.UIBattle)]
     public partial class UIBattlePanel : UIPanelBase
     {
+        //////////////////////////////////////////////////////////////////////////
+        /// UIPanelBase:override
+
         public override void InitializeParams(UIParams uiParam)
         {
             base.InitializeParams(uiParam);
@@ -28,9 +32,12 @@ namespace Xease.UI
             base.onCreate();
         }
 
+        /// <summary>每次显示战斗面板时刷新返回按钮。</summary>
         public override void onShow(object[] objs)
         {
             base.onShow(objs);
+            var flow = ((GEnvProduct)GEnv.Inst).FlowInteraction;
+            ExitBtn.interactable = flow.Read().ExitBattle.IsAvailable;
         }
 
         public override void onHide()
@@ -42,13 +49,18 @@ namespace Xease.UI
         {
             base.OnDestroy();
         }
-        
 
-        
+        //////////////////////////////////////////////////////////////////////////
+        /// This:
+
+        /// <summary>提交返回主页意图，面板显隐由环境状态管理。</summary>
         public void OnClickExitBtn(GameObject obj)
         {
-            Hide();
-            GEnv.Inst.EnvStateMng.ChangeEnvState(EnvStateID.ES_Main);
+            // ClickEventTrigger 独立于按钮的 interactable，点击时仍须重新校验。
+            var flow = ((GEnvProduct)GEnv.Inst).FlowInteraction;
+            var result = flow.Submit(FlowAction.ExitBattle);
+            if (result.Status != FlowStatus.Applied)
+                FlowFeedback.Show(mOwnerMng.root.canvas, result);
         }
         
         

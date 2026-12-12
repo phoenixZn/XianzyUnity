@@ -18,16 +18,43 @@ namespace PureGameEnv
                 return 1;
             }
 
+            var smokeFlow = Array.Exists(args, arg => string.Equals(arg, "--smoke-flow", StringComparison.OrdinalIgnoreCase));
+            if (smokeFlow && mode != HostMode.Cli)
+            {
+                Console.Error.WriteLine("请使用 --cli --smoke-flow 运行主流程验收。");
+                return 1;
+            }
+
+            // 初始化和销毁同样属于验收，清理成功后才报告通过。
+            var smoke = smokeFlow ? new FlowSmokeSession() : null;
+            try
+            {
+                Run(mode, smoke);
+            }
+            catch (Exception ex) when (smoke != null)
+            {
+                Console.Error.WriteLine($"FLOW_SMOKE FAIL {smoke.FailureContext} error={ex}");
+                return 1;
+            }
+            if (smokeFlow)
+                Console.WriteLine("FLOW_SMOKE PASS");
+            return 0;
+        }
+
+        static void Run(HostMode mode, FlowSmokeSession smoke)
+        {
             GameEntry entry = null;
-            //mode = HostMode.Cli;  //Force set debug: 
             try
             {
                 if (mode == HostMode.Cli)
                 {
                     var cli = new CliSession();
-                    cli.Install();
+                    cli.Install(smoke != null);
                     entry = GameEntry.GameEntryInit();
-                    cli.Run(entry);
+                    if (smoke != null)
+                        smoke.Run(entry);
+                    else
+                        cli.Run(entry);
                 }
                 else
                 {
@@ -41,8 +68,6 @@ namespace PureGameEnv
             {
                 entry?.DestroyEntry();
             }
-
-            return 0;
         }
 
         static void TryUseUtf8Stdout()

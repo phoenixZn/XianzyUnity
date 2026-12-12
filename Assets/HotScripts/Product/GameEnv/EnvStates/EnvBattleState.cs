@@ -2,8 +2,13 @@ using Xease.CoreGame;
 
 namespace Xease
 {
+    /// <summary>战斗态负责世界与战斗面板的创建、激活和释放。</summary>
     public class EnvBattleState : EnvStateBase, IEnvUpdate
     {
+        //////////////////////////////////////////////////////////////////////////
+        /// EnvStateBase:override
+
+        /// <summary>创建完成后才激活世界并显示面板，失败时由提交方在切换结束后恢复主页。</summary>
         public override void Enter(EnvStateBase fromState)
         {
             base.Enter(fromState);
@@ -28,6 +33,10 @@ namespace Xease
                 mainWorldCreationInfo.LocalPlayer = new InGamePlayerInfo();
             }
             modMainWorld.CreateGameWorld(worldInfo);
+            // 无效的世界类型会让 CreateGameWorld 直接返回。
+            if (modMainWorld.MainWorld == null)
+                return;
+
             modMainWorld.SetActive(true);
 
 #if !CONSOLE_CLIENT
@@ -36,6 +45,7 @@ namespace Xease
 #endif
         }
         
+        /// <summary>离开战斗时也清理未完成初始化的世界。</summary>
         public override void Leave(EnvStateBase toState)
         {
             var modMainWorld = G.Module<ModuleWorlds>();
@@ -48,14 +58,17 @@ namespace Xease
             base.Leave(toState);
         }
         
-        public void EnvUpdate(float dt, float dt_unscaled)
-        {
-            //G.Log($"EnvUpdate[{StateID}]: dt={dt}, dt_unscaled={dt_unscaled}");
-        }
-        
         public override string CheckTransitions()
         {
             return null;
+        }
+
+        //////////////////////////////////////////////////////////////////////////
+        /// IEnvUpdate:
+
+        public void EnvUpdate(float dt, float dt_unscaled)
+        {
+            //G.Log($"EnvUpdate[{StateID}]: dt={dt}, dt_unscaled={dt_unscaled}");
         }
     }
 }

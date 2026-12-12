@@ -28,11 +28,11 @@ namespace PureGameEnv
         }
 
         /// <summary>
-        /// 一拍。调用前本帧按键应已标记。
+        /// 消费一行并推进一拍。调用前本帧按键应已标记，返回该行在更新前产生的主流程结果。
         /// </summary>
-        public static void Tick(GameEntry entry)
+        public static FlowCommandResult? Tick(GameEntry entry)
         {
-            HostCommands.PumpOne();
+            var command = HostCommands.PumpOne();
 
             if (ConsoleHostBridge.WasKeyDown(ConsoleKey.Spacebar) && GEnv.Inst != null)
                 G.ValueEvent.Dispatch(new EvtDemoSpacePressed());
@@ -41,6 +41,7 @@ namespace PureGameEnv
             entry.Update();
             entry.LateUpdate();
             ConsoleHostBridge.EndFrame();
+            return command;
         }
     }
 }

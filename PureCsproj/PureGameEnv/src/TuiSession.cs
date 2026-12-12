@@ -20,6 +20,8 @@ namespace PureGameEnv
 
         readonly LinePane _logPane = new LinePane(MaxPaneLines);
         readonly LinePane _eventPane = new LinePane(MaxPaneLines);
+        // 战场绘制器仅在当前终端会话内复用。
+        readonly EntityCanvas _entities = new EntityCanvas();
         bool _started;
         GameEntry _entry;
         TextView _info;
@@ -284,8 +286,8 @@ namespace PureGameEnv
             if (_canvas == null)
                 return;
 
-            var grid = EntityCanvas.Build(out var entityCount);
-            var state = GEnv.Inst?.EnvStateMng?.CurrentStateID;
+            var grid = _entities.Build(out var entityCount);
+            var state = (GEnv.Inst as GEnvProduct)?.FlowInteraction.Read().StateId;
             if (string.IsNullOrEmpty(state))
                 state = "-";
             var last = GameSession.LastCommand;
