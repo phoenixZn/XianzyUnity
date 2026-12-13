@@ -84,7 +84,7 @@ namespace Xease.UI
             var flow = ((GEnvProduct)GEnv.Inst).FlowInteraction;
             var result = flow.Submit(FlowAction.StartBattle);
             if (result.Status != FlowStatus.Applied)
-                FlowFeedback.Show(mOwnerMng.root.canvas, result);
+                G.LogWarning($"主流程操作未生效，结果 {result.Status}，原因 {result.Reason}");
         }
         
         
