@@ -1,166 +1,162 @@
 # Product 知识库概要
 
-索引：项目侧有哪些目录、玩法内容落在哪、从哪里扩展。范围是 `Assets/HotScripts/Product`。Product 与 Framework 同在热更程序集 `HotUpdate` 里。运行时环境是 `GEnvProduct`。
+路径相对 `Assets/HotScripts/Product/`。Unity 下 Product 与 Framework 同属 `HotUpdate`，查 `partial` 时要搜两侧。下文以 `MainWorldTest` 为准。
 
-## 项目侧分层
+## 快速查找
 
-| 位置 | 关键词 |
-|------|--------|
-| `Content/` | 玩法内容：逻辑配置、世界、UI、生成代码 |
-| `GameEnv/` | `GEnvProduct`；环境状态 `ES_EnvInit`、`ES_Login`、`ES_Main`、`ES_Battle` |
-| `Services/` | 项目服务与框架服务的产品侧登记 |
-| `Modules/` | 框架模块的 partial，以及项目模块 |
-| `Subassembly/` | 项目内可单独看待的玩法子程序 |
+| 任务 | 入口 | 接着查 |
+|---|---|---|
+| 新增状态、服务或模块 | [GameEnv](#gameenv) | 状态和服务查 [GEnvProduct](../Assets/HotScripts/Product/GameEnv/GEnvEx.Product.cs)，模块查 `[ModuleAutoRegister]` |
+| 改开战、返回或失败恢复 | [Interactions](#interactions) | `FlowInteraction.Submit` → `EnvBattleState.Enter` / `Leave` |
+| 查世界创建、系统执行顺序 | [MainWorlds](#mainworlds) | `WorldsConfig.Main.cs` 的 `CreateRootSystems` |
+| 新增玩法、按 ID 找配置 | [Logic](#logic) | `LogicContainerKey` → `AddConfigContainers` → 对应域的 `Configs/` |
+| 改刷怪、开火或扣血 | [Demo 战斗](#demo-战斗中的两类实体) | `DemoModePlaying` → `DemoStateIdle` → `DemoSubobject` |
+| 改序列帧、拳脚判定 | [ActKit](#actkit) | `FrameSequenceInit` → `FrameSequenceContacts` |
+| 新增面板、排查绑定 | [UIScripts](#uiscripts) | 预制体名 → `UIName.cs` → 手写 `Panel` / `View` |
+| 查生成物、资源包 | [Gen](#gen)、[HotAssets](#hotassets) | `G.Tables`、`ModelPointGetterGen`、`AssetBundleCollectorSetting.asset` |
 
-`ES_EnvInit`（`EnvInitState`）进入后转到登录。`ES_Login`（`EnvLoginState`）拼「开始」按钮。`ES_Main`（`EnvMainState`）打开 `UIMain`。`ES_Battle`（`EnvBattleState`）按世界配置 `MainWorldTest` 创建主世界，并打开 `UIBattle`。
+## GameEnv
 
-| 目录 | 类型 | 关键词 |
-|------|------|--------|
-| `Services/SvcInput.Unity` | `IInputService` | 键鼠、虚拟轴、虚拟按钮。入口 `G.Input` |
-| `Services/SvcLocalizationEx` | `LocalizationLanguageTable` | 系统语言到 `Language` 的映射 |
-| `Services/SvcCustomLogicEx` | `CustomLogicService` partial | 登记逻辑容器；`BaseWarmup` 预热节点池 |
-| `Modules/ModuleGMEx` | `ModuleGM` partial（`ModuleGM.Catalog.cs`） | GM 功能块目录：倍速、静态动作 |
-| `Modules/ModuleDebugEx` | `ModuleDebug` partial | 调试模块的产品侧扩展位 |
-| `Modules/ModuleDemo` | `ModuleDemo` | 演示模块。未标 `ModuleAutoRegister` |
-| `Subassembly/CustomLogic.GamePlay` | `EntityVarCfg`、`PosVarCfg`、`AssetVarCfg` | 黑板变量的实体、坐标、资源读取 |
-| `Subassembly/CustomLogic.UnitTest` | `TestCustomLogic` | 自定义逻辑的单元配置样例 |
+`ES_EnvInit`（`EnvInitState`）→ `ES_Login`（`EnvLoginState`）→ `ES_Main`（`EnvMainState`）⇄ `ES_Battle`（`EnvBattleState`）。
 
-## Content
+- **状态**　实现放 `GameEnv/EnvStates/`，在 `GameEnv/EnvStatesID.Ex.cs` 扩展 `EnvStateID`，由 `GEnvProduct.Inner_CreateManagers` 登记。
+- **服务**　实现放 `Services/`，由 `GEnvProduct.Inner_CreateServices` 调用 `AddService_*`。Unity 专用服务用 `*.Unity/` 并在 `!CONSOLE_CLIENT` 分支注册。
+- **模块**　`Modules/` 下用同名 `partial` 扩展框架模块。新模块按需标注 `[ModuleAutoRegister]`。
 
-根目录：`Assets/HotScripts/Product/Content/`。四块：`Gen` 生成物、`Logic` 玩法逻辑、`MainWorlds` 主世界、`UIScripts` 界面脚本。
+| 目录 | 项目侧职责 |
+|---|---|
+| `Services/SvcInput.Unity` | `IInputService`、`G.Input`，键鼠、虚拟轴和按钮 |
+| `Services/SvcLocalizationEx` | `LocalizationLanguageTable` 映射系统语言到 `Language` |
+| `Services/SvcCustomLogicEx` | `CustomLogicService` 两端登记容器，仅 Unity 调用 `BaseWarmup` 预热节点池 |
+| `Modules/ModuleGMEx` | 在 [ModuleGM.RegisterCatalogBlocks](../Assets/HotScripts/Product/Modules/ModuleGMEx/ModuleGM.Catalog.cs) 登记倍速、静态动作等 GM 块 |
+| `Modules/ModuleDebugEx`、`Modules/ModuleDemo` | 前者扩展 `ModuleDebug`，后者是未自动注册的示例 |
 
-### Gen
+## Interactions
 
-生成代码，随工具重写。
+首个状态进入前，`Inner_CreateManagers` 创建 [FlowInteraction](../Assets/HotScripts/Product/Content/Interactions/FlowInteraction.cs)，传入 `EnvStateManager` 和 `ModuleWorlds`。Unity 登录用临时“开始”按钮，主页和战斗态分别管理 `UIMain`、`UIBattle`。
 
-| 目录 | 关键词 |
-|------|--------|
-| `Gen/Luban` | Luban 表代码。运行时 `G.Tables`（`Tbitem`、`TDropConfig`、`TDropPoolConfig`）。JSON 在 `HotAssets/Config/Luban` |
-| `Gen/ModelPoints` | 模型挂点访问代码 |
+| 动作 | Unity 入口 | 终端命令 | 提交条件 |
+|---|---|---|---|
+| `StartBattle` | `UIMainPanel.OnClickStartBtnBtn` | `battle.start` | 在 `ES_Main`，无主世界且世界模块未激活 |
+| `ExitBattle` | `UIBattlePanel.OnClickExitBtn` | `battle.exit` | 在 `ES_Battle`，主世界存在且世界模块已激活 |
 
-### Logic
+- 新增动作时，在 `Content/Interactions/FlowInteraction.cs` 扩展 `FlowAction`、`FlowSnapshot` 和 `Submit`。面板用 `G.LogWarning` 报告失败，终端由 [HostCommands](../PureCsproj/PureGameEnv/src/HostCommands.cs) 输出结果与原因。
+- 面板与终端 `show` / `actions` 用 `Read()` 查快照。`Submit` 校验不通过返回 `Rejected`，切换后根据目标状态和反向动作条件返回 `Applied` 或 `Failed`。若开战失败且仍在战斗态，会尝试退回主页，恢复失败查 `RecoveryFailed`。
+- [EnvBattleState](../Assets/HotScripts/Product/GameEnv/EnvStates/EnvBattleState.cs) 进入时按 `MainWorldTest` 创建世界，成功后激活。离开时先停用再销毁，也清理未完成初始化的世界。
 
-自定义逻辑。一个玩法域通常是：
+## MainWorlds
 
-- `Configs`：该域的逻辑配置容器，继承 `LogicConfigBase`。模板与 Demo 分文件（`*.Demo.cs`）。
-- `Nodes`：该域的逻辑类型和节点。
+`Content/MainWorlds/` 下的 `MainWorlds` 继承 `LiteUnityWorlds`。[WorldsConfig.Main.cs](../Assets/HotScripts/Product/Content/MainWorlds/Configs/WorldsConfig.Main.cs) 把 `MainWorldTest` 绑定到 `ModeLogicID = 1900001`。新增系统时，在 `CreateRootSystems` 中用 `systems.Add` 注册。
 
-容器名与 ID 段记在 `LogicContainerKey`。`GEnvProduct` 创建逻辑服务后调用 `AddConfigContainers` 登记。黑板约定键在 `LogicVarKey.cs` 的 `CvKey`：初始化时约好的可变值、节点占位键。静态配置留在 LogicConfig；运行时必备且不变的数据留在 LogicGenInfo。
+### 系统与执行顺序
 
-节点取世界、实体、玩家：`CustomNodeContextExtensions`（`GetLogicWorld`、`GetMetaWorld`、`GetOwnerEntity`、`GetSourceEntity`、`GetOwnerPlayerInfo`）。
+主世界激活后，`ModuleWorlds.EnvUpdate` 先调 `Update`，再调 `Execute`。各阶段按注册顺序分发。`Execute` 前四项为反应式系统，按收集到的实体处理。`System/Profiler.Unity/` 下的 `SysDebugProfiler` 仅 Unity 注册。
 
-| 域 | 容器 | ID 段起点 | 逻辑类型 | 关键词 |
-|----|------|-----------|----------|--------|
-| `GameMode` | `CCN_GameMode` | 1000000 | `LogicGameMode` | 模式规则、模式状态机；持有关卡逻辑 |
-| `GameLevel` | `CCN_Level` | 2000000 | `GameLevelLogic` | 关卡逻辑、关卡事件列表 |
-| `GameLevel` 事件 | `CCN_LevelEvent` | 2900000 | `CustomLogic` | 关卡内事件逻辑 |
-| `EntityFSM` | `CCN_EntityFSM` | 3000000 | `EntityMainFSMLogic` | 实体主状态机。两套状态：`ActorStates`（正式占位）、`DemoStates`（Born / Idle / Move / Die）。Demo 仅 Born、Die 有 `*.Unity.cs` |
-| `Skill` | `CCN_EntitySkill` | 4000000 | `SkillLogic` | 技能 |
-| `AI` | `CCN_EntityAI` | 5000000 | `AILogic` | 实体 AI |
-| `Subobject` | `CCN_EntitySubobject` | 6000000 | `SubobjectLogic` | 子物体 |
-| `Buff` | `CCN_Buff` | 7000000 | `BuffLogic` | Buff 配置、节点、上身策略；不驱动框架 `BuffComponent` |
-| `Supply` | `CCN_Supply` | 8000000 | `SupplyLogic` | 补给 |
+| 阶段 | 系统 |
+|---|---|
+| 初始化 | `SysInitializeBasePack` → `SysInitializeLiteUnityPack` → `SysSubobject` → `SysDebugDemo` → `SysDebugProfiler` → `SysGameplayInitialize_Main` |
+| `Update` | `SysGameModeUpdate` → `SysMainFSM` → `SysSubobject` → `SysLife` → `SysDeathProcess` → `SysDebugProfiler` |
+| `Execute` | `SysCommandSend` → `SysCommandReceive` → `SysViewLoader` → `SysSyncViewTransform` → `SysDebugDemo` → `SysDebugProfiler` |
 
-`GameMode` 的节点子目录：`ModeStates.Game`、`ModeStates.Demo`、`Bhv.Demo`。Demo 加载态含资源预热 `DemoModeLoading.PrewarmRes`。`SubobjectLogic` 定义在 Framework `ECWorld.LiteUnity`；Product 子物体域另有 `DemoSubobject` 与 `SubobjectHitCallBhv`。`GameLevel` 当前没有 `*.Demo.cs`。
+- `SysSubobject` 先建子物体仓库，[SysGameplayInitialize_Main](../Assets/HotScripts/Product/Content/MainWorlds/System/SysGameplayInitialize_Main.cs) 再设置默认逻辑容器、安装 `DemoHitSink` 并创建模式逻辑。
+- `System/Debug/` 的 `SysDebugDemo.Execute` 首次执行会启动配表、协程、LitMotion、子物体等冒烟检查。
+- **未注册**　`CreateRootSystems` 中已注释掉 `SysSupplyProcess`、`SysAI`、`SysSkillProcess`、`SysLocomotion`、`SysCollision`、`SysBuff`、`SysSyncViewAnimator`、`UnitTestSystems_Base`。
 
-### MainWorlds
+### 组件与扩展
 
-产品主世界。类型 `MainWorlds` 继承 `LiteUnityWorlds`。世界条目在 `WorldsConfig`，当前条目键 `MainWorldTest`，组装在 `WorldsConfig.Main`。
+| 路径 | 用途 |
+|---|---|
+| `Configs/`、`CreationInfo/` | `WorldsConfig`、`EntityConfigs`、`MainWorldCreationInfo` |
+| `CreationInfo/PlayerInfo/` | `InGamePlayerInfo`、`PlayerFeaturesContext`、`StdPropertySnapshot`、`CategoryStatsVolume` |
+| `LogicComponent/ModifyValuesEx/` | `ModifyValuesComponent` 冷改值读写（`GetAttribute*` / `ModifyAttribute`）。面板属性用 `StatComponent`，旧 `ImmuneComponent` / `ImmuneEx` 已移除 |
+| `LogicComponent/CommandEx/` | `EntityCmdType`（`Op_*` / `Nt_*`）、`AnyValve`、`EntityCmdPreHandler_CmdState` |
+| `LogicComponent/ViewWrapperEx/` | `FrameSequenceViewWrapper` 管理播放器与判定体登记，Unity 分部绑定图集并显示当前帧 |
+| `MetaComponent/` | `InGamePlayerInfo` 分部，`ETimeSlowFlag` 扩展 `SF_GamePause`、`SF_GameOver`、`SF_Dialogue` |
+| `Extension/`、`Debug.Unity/` | `EntityExtension`、`WorldExtension`，AI、主状态机与黑板调试 |
 
-| 目录 | 关键词 |
-|------|--------|
-| `Configs` | `WorldsConfig` 世界条目；`EntityConfigs` 实体配置位 |
-| `CreationInfo` | `MainWorldCreationInfo`；玩家信息 `InGamePlayerInfo`、`PlayerFeaturesContext` |
-| `CreationInfo/PlayerInfo` | `StdPropertySnapshot`、`CategoryStatsVolume` |
-| `System` | `SysGameplayInitialize_Main` 模式与子物体仓库初始化 |
-| `System/Debug` | `SysDebugDemo` 调试 |
-| `System/Profiler.Unity` | `SysDebugProfiler`、计时 |
-| `LogicComponent/ModifyValuesEx` | 冷改值读写扩展（`GetAttribute*` / `ModifyAttribute`） |
-| `LogicComponent/CommandEx` | `EntityCmdType`（`Op_*` / `Nt_*`）、`AnyValve`、`EntityCmdPreHandler_CmdState` |
-| `MetaComponent` | `InGamePlayerInfo` 空 partial；`ETimeSlowFlag`（`SF_GamePause` / `SF_GameOver` / `SF_Dialogue`） |
-| `Extension` | `EntityExtension`、`WorldExtension` |
-| `Debug.Unity` | 实体调试：AI、主状态机、变量黑板 |
+## Logic
 
-`MainWorldTest` 当前接上的系统：`SysInitializeBasePack`、`SysInitializeLiteUnityPack`、`SysCommandSend`、`SysCommandReceive`、`SysGameModeUpdate`、`SysMainFSM`、`SysSubobject`、`SysViewLoader`、`SysSyncViewTransform`、`SysLife`、`SysDeathProcess`、`SysDebugDemo`、`SysDebugProfiler`（非命令行）、`SysGameplayInitialize_Main`。注释未接入：`SysSupplyProcess`、`SysAI`、`SysSkillProcess`、`SysLocomotion`、`SysCollision`、`SysSyncViewAnimator`、`SysBuff`、`UnitTestSystems_Base`。
+`Content/Logic/<域>/Configs/` 放 `LogicConfigBase` 子类，`Nodes/` 放逻辑和节点。新增域在 [LogicContainerKey](../Assets/HotScripts/Product/Content/Logic/LogicContainerKey.cs) 定义容器名与 ID 段，再到 [AddConfigContainers](../Assets/HotScripts/Product/Services/SvcCustomLogicEx/CustomLogicService.Config.cs) 登记。已有域用 `AddConfig` 或域专用方法登记。
 
-`ImmuneComponent` / `ImmuneEx` 已移除。面板数值走框架 `StatComponent`，冷改值走 `ModifyValuesComponent`。
+下表容器均已登记。段起点是约定，实际 ID 查 `Configs/`。
 
-### UIScripts
+| 域 | 容器 | 段起点 | 默认逻辑类型 | 当前 Demo |
+|---|---|---|---|---|
+| `GameMode` | `CCN_GameMode` | 1000000 | `LogicGameMode` | `1900001` 使用 `ModeStates.Demo` |
+| `GameLevel` | `CCN_Level` | 2000000 | `GameLevelLogic` | 无已登记关卡 |
+| `GameLevel` 事件 | `CCN_LevelEvent` | 2900000 | `CustomLogic` | 无已登记事件 |
+| `EntityFSM` | `CCN_EntityFSM` | 3000000 | `EntityMainFSMLogic` | 普通敌人与序列帧角色，`ActorStates` 为占位 |
+| `Skill` | `CCN_EntitySkill` | 4000000 | `SkillLogic` | 仅模板 |
+| `AI` | `CCN_EntityAI` | 5000000 | `AILogic` | 仅模板 |
+| `Subobject` | `CCN_EntitySubobject` | 6000000 | `SubobjectLogic` | `6900001` 用于冒烟检查 |
+| `Buff` | `CCN_Buff` | 7000000 | `BuffLogic` | `AddBuff` 模板及上身策略，未驱动框架 `BuffComponent` |
+| `Supply` | `CCN_Supply` | 8000000 | `SupplyLogic` | 仅模板 |
 
-界面脚本在 `Content/UIScripts`。预制体、图和动画在 `HotAssets/Demo/UI`，不放进 Content。
+- 静态配置用 `CustomLogicCfg`，运行时固定参数用 `CustomLogicGenInfo` 子类，可变值用黑板 `VarEnv`。约定键见 `LogicVarKey.cs` 的 `CvKey`。
+- `CustomNodeExtensions.Base.cs` 的 `CustomNodeContextExtensions` 提供 `GetLogicWorld`、`GetMetaWorld`、`GetOwnerEntity`、`GetSourceEntity`、`GetOwnerPlayerInfo`。
+- `Subassembly/CustomLogic.GamePlay` 提供 `EntityVarCfg`、`PosVarCfg`、`AssetVarCfg`。配置样例见 `Subassembly/CustomLogic.UnitTest` 的 `TestCustomLogic`。
 
-一块界面以预制体名为准。这个名字同时是 YooAsset location、`UIPanelName` 常量和脚本子目录名。打开时 `G.UI.Show(UIPanelName.*)`，特性 `UIBaseHandler` 把类登记到这个名字上。
+### Demo 战斗中的两类实体
 
-```text
-Content/UIScripts/
-  UIName.cs                 面板名、视图名
-  ComponentEx/              各界面共用的控件
-  Gen/Panel/                生成的 Panel 绑定，文件名 {预制体名}PanelGen.cs
-  Gen/View/                 生成的 View 绑定，文件名 {视图名}ViewGen.cs
-  UI/{预制体名}/Panel/      手写 Panel，{预制体名}Panel.cs
-  UI/{预制体名}/View/       手写子 View，{视图名}View.cs
+[模式 1900001](../Assets/HotScripts/Product/Content/Logic/GameMode/Configs/LogicConfigGameMode.Demo.cs) 从 `GST_Loading` 经 `GST_InitGame` 进入 `GST_Playing`。Unity 预热见 `DemoModeLoading.PrewarmRes.cs`。
 
-HotAssets/Demo/UI/
-  UIPrefab/{预制体名}/{预制体名}.prefab
-  Sprite/                   按界面分子目录，如 UIMain、UIBattle、UICommon
-  Animation/
-```
+[DemoModePlaying.Enter](../Assets/HotScripts/Product/Content/Logic/GameMode/Nodes/ModeStates.Demo/DemoModePlaying.cs) 先创建 10 只普通敌人，再由 `CreateFrameSequencePair` 按实体 ID 复用或创建对练双方。Unity 空格（`GameMode/Nodes/Bhv.Demo/DemoTouchInputBhv.cs`）或终端 `space` 触发 `EvtDemoSpacePressed`，只补刷普通敌人。
 
-预制体节点前缀决定脚本落点：
+| 主状态机 ID | `Content/Logic/EntityFSM/Nodes/` | 行为 |
+|---|---|---|
+| `3900001` | `DemoStates` | 出生、待机开火、移动、死亡 |
+| `3900002` | `FrameSequenceStates` | 演示角色循环行走、奔跑、出拳、踢腿 |
+| `3900003` | `FrameSequenceStates` | 陪练站立，收到 `Nt_OnHurt` 后播放受击动作，再回到站立 |
 
-| 节点前缀 | 落到 |
-|----------|------|
-| `t_` | 当前 Panel 或 View 的控件绑定 |
-| `v_` | 一块子 View。去掉前缀后的名字加 `View` 为类名，脚本放进该界面的 `View/` |
-| `c_` | 容器节点 |
+- **普通子弹**　`DemoStateIdle` → [DemoSubobject.Fire](../Assets/HotScripts/Product/Content/Logic/Subobject/DemoSubobject.cs) → `SysSubobject` → `DemoHitSink` 扣血，归零时向主状态机发 `Nt_ForceDeath`。
+- **冒烟检查**　配置 `6900001` 用 `SubobjectHitCallBhv` 接收命中，`SubobjectLogic` 定义在框架 `ECWorld.LiteUnity`。
 
-手写文件已存在时生成器不覆盖。绑定生成在 `Gen/`，与手写类是同一个 `partial`。`Gen` 不按界面再分子目录。
+### ActKit
 
-现有界面对应：
+[LogicConfigEntityFSM.FrameSequence.cs](../Assets/HotScripts/Product/Content/Logic/EntityFSM/Configs/LogicConfigEntityFSM.FrameSequence.cs) 指定动作、朝向和资源。`FrameSequenceInit` 加载帧包，挂载 `FrameSequenceViewWrapper` 并登记判定体。
 
-| 预制体名 | 手写脚本 | 层级 |
-|----------|----------|------|
-| `UIMain` | `UI/UIMain/Panel/UIMainPanel`；视图 `MainTop`、`MainBottom` | `UILayerId.Panel` |
-| `UIBattle` | `UI/UIBattle/Panel/UIBattlePanel` | `UILayerId.Panel` |
-| `UIMsgList` | `UI/UIMsgList/Panel/UIMsgListPanel` | `UILayerId.Pop` |
+`DemoModePlaying.Update` 调用 [FrameSequenceContacts.Advance](../Assets/HotScripts/Product/Content/Logic/GameMode/Nodes/ModeStates.Demo/FrameSequenceContacts.cs)。双方共用固定节拍，每拍先推进动作，再由 `ContactWorld` 检测 `attack` 与 `hurt` 框。目标主状态机接受 `Nt_OnHurt` 后，同段连续攻击帧不再派发。此路径独立于子弹扣血和 `SysCollision`。
 
-`UIMsgItem` 是列表格子，手写在 `UI/UIMsgList/` 下，与 `Panel/` 平级，不走 View 生成。`ComponentEx` 放按钮、`SwitchClickButton`、空图形、UV 滚动、滚动、遮罩、拖拽，不属于某一块界面。`HotAssets/Demo/UI/UIPrefab/UILogin/UIDemoLogin` 有预制体，无手写脚本，未进 `UIPanelName`。
+| `Subassembly/ActKit/` | 类型 |
+|---|---|
+| `Data/` | `FramePack.Parse` 读帧包，`FrameAnimation`、`FrameBox` 描述动作与判定框 |
+| `Playback/` | `FrameAnimator`、`FixedTickClock` 推进动作与播放事件 |
+| `Sensing/` | `ContactWorld`、`BoxBody` 按通道检测接触 |
 
-## 扩展方式
+## UIScripts
 
-Product 与 Framework 同一程序集，框架类型用 `partial` 在项目侧加成员。新的项目类型放在对应目录，由 `GEnvProduct` 或配置容器接上。
+仅 Unity 编译 `Content/UIScripts/`。预制体放在 `Assets/HotAssets/Demo/UI/UIPrefab/{面板}/{面板}.prefab`。预制体名、YooAsset 地址、脚本目录名及 [UIPanelName](../Assets/HotScripts/Product/Content/UIScripts/UIName.cs) 常量值一致。处理类用 `[UIBaseHandler]` 登记。打开主页用 `G.UI.Show(UIPanelName.UIMain)`。
 
-| 要加的东西 | 落点 |
-|------------|------|
-| 环境状态 | `GameEnv/EnvStates`，状态 ID 加到 `EnvStateID`，并在 `GEnvProduct.Inner_CreateManagers` 登记 |
-| 新服务 | `Product/Services`，在 `GEnvProduct.Inner_CreateServices` 里 `AddService_*` |
-| 已有服务的产品数据 | 该服务的 partial，或独立配置类（如 `LocalizationLanguageTable`） |
-| 框架模块的产品行为 | `Product/Modules` 下同名 partial。GM 块在 `ModuleGM.RegisterCatalogBlocks` |
-| 新模块 | `Product/Modules`。要自动进环境则标 `ModuleAutoRegister` |
-| 新玩法逻辑域 | `Content/Logic/<域>/Configs` + `Nodes`；`LogicContainerKey` 增加容器名；`AddConfigContainers` 登记 |
-| 已有域的一条逻辑 | 该域 Configs 里 `AddConfig` / 域专用登记；节点放 `Nodes` |
-| 世界组件或系统 | `Content/MainWorlds` 对应目录，并在 `WorldsConfig` 的 `CreateRootSystems` 里加入 |
-| 界面 | 预制体放 `HotAssets/Demo/UI/UIPrefab/{名}/`；手写脚本放 `UIScripts/UI/{名}/Panel` 与 `View`；`UIPanelName` 与预制体名相同；绑定生成进 `Gen/Panel`、`Gen/View` |
-| 可独立的玩法工具类型 | `Product/Subassembly` |
+选中预制体，调用 [ViewGenerator](../Assets/HotScripts/Framework/Services/SvcUI.Unity/Impl/Editor/UIGenerator/ViewGenerator.cs) 的 `Assets/一键生成UI脚本`。已有手写文件保留，`Gen/` 下的同名 `partial` 绑定会重写。默认路径相对 `Content/UIScripts/`。
+
+| 类型 | 手写逻辑 | 生成绑定 |
+|---|---|---|
+| Panel | `UI/{面板}/Panel/{面板}Panel.cs` | `Gen/Panel/{面板}PanelGen.cs` |
+| View | `UI/{面板}/View/{视图}View.cs` | `Gen/View/{视图}ViewGen.cs` |
+
+- 节点 `t_` 绑定当前类的控件，`v_` 去前缀后生成子 View，`c_` 标记容器。`SwitchClickButton` 等共用控件在 `ComponentEx/`。
+- `UIMain`、`UIBattle` 位于 `UILayerId.Panel`。主页含 `MainTop`、`MainBottom` 两个视图。`UIMainPanel.OnClickTestBtn` 打开 `UIMsgList`（`UILayerId.Pop`），手写格子 `UI/UIMsgList/UIMsgItem.cs` 与 `Panel/` 平级。
+- `UILogin/UIDemoLogin.prefab` 只有预制体，未登记到 `UIPanelName`。
+
+## Gen
+
+`Content/Gen/` 随工具重写。`Luban/` 生成表类型，运行时从 `G.Tables` 读取 `Tbitem`、`TDropConfig`、`TDropPoolConfig`。`ModelPoints/` 生成挂点表 `ModelPointGetter.Gen.cs`。
 
 ## HotAssets
 
-热更资源根：`Assets/HotAssets/`（`AppConfig.HotAssetFolderName`）。当前默认资源包名是 `PackDemoAsset`。
+资源根为 `Assets/HotAssets/`（[AppConfig.HotAssetFolderName](../Assets/AOTScripts/AppConfig.cs)）。收集范围见 [AssetBundleCollectorSetting](../Assets/AssetBundleCollectorSetting.asset)。
 
-| 目录 | 内容 |
-|------|------|
-| `Config/App` | `language.json`，各语言自称 |
-| `Config/Engine/DeviceProfile` | 设备档位（Windows、Android） |
-| `Config/Luban` | Luban 导出的表 JSON |
-| `Localization/<语言>/str_main` | `battle.json`、`common.json`、`item.json`。现有 `en`、`zh_cn`、`zh_tw` |
-| `Demo/Scenes` | 演示场景 `DemoHotScene` |
-| `Demo/Prefabs` | 演示预制体、`VFX` |
-| `Demo/UI/UIPrefab` | 界面预制体，按面板名分子目录 |
-| `Demo/UI/Sprite`、`Animation` | 界面图、动画 |
-| `Demo/Audio/Config/Bank` | Bank（`*.kab`） |
-| `Demo/Audio/Config/Meta` | `AudioMeta.json` |
-| `Demo/Audio/Res` | 音频 Clip、Mixer |
-| `Demo/Materials`、`Textures` | 演示材质与贴图，含 VFX |
-| `Main/Prefabs/Actors` | 正式角色预制体 |
-| `Dll_HotUpdate` | 热更程序集字节与 `HotUpdateDLLs.txt` |
-| `Dll_PatchedAOT` | 需补充元数据的 AOT 程序集字节与 `AOTDLLs.txt` |
+| 资源包 | 路径与内容 |
+|---|---|
+| `PackMainScript` 原始文件 | `Dll_HotUpdate/`、`Dll_PatchedAOT/` 下的程序集字节、`HotUpdateDLLs.txt` 和 `AOTDLLs.txt` |
+| `PackMainScript` 配置 | `Config/App/language.json`、`Config/Engine/DeviceProfile/`、`Config/Luban/` 表 JSON |
+| `PackMainScript` 文本 | `Localization/{en,zh_cn,zh_tw}/str_main/` 下的 `battle.json`、`common.json`、`item.json` |
+| `PackMainScript` 音频配置 | `Demo/Audio/Config/Bank/*.kab`、`Demo/Audio/Config/Meta/AudioMeta.json` |
+| `PackDemoAsset` 默认包 | `Demo/` 下的 `Scenes/`（`DemoHotScene`）、`Prefabs/`、`Materials/`、`Textures/`（含 VFX）、`UI/`（UIPrefab、Sprite、Animation）、`Audio/Res/`（Clip、Mixer） |
+
+- `Demo/Textures/ActKitRes/` 包含 `player-style.json`、`partner-style.json` 和配套的 `player-poses.png`、`partner-poses.png`。Unity 从默认包加载帧描述与图集，终端直接读磁盘 JSON 推进逻辑。
+- `Main/Prefabs/Actors/` 有角色预制体，当前未列为收集路径。
+
+## 相关文档
+
+[框架知识库概要](框架知识库概要.md) 查底层接口与生命周期 · [项目说明第 3 层](项目说明文档.md#第三层开机到能玩) 查启动与状态转换 · [PureGameEnv 构建说明](PureGameEnv-构建说明.md) 查终端登录和开战条件 · [Luban 配表管线](Luban配表管线说明.md) 查改表流程 · [HybridTool 使用说明](HybridTool%20使用说明.md) 查构建模式。

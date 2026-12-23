@@ -1,6 +1,6 @@
 # Luban 配表管线说明
 
-本文说明本工程已落地的 Luban 客户端 JSON 管线：改表 → 生成代码/JSON → YooAsset RawFile → `G.Config.Tables`。
+本工程用 Luban 将表源生成 C# 代码与 JSON 数据。Unity 从 YooAsset RawFile 包读表，命令行从磁盘读表，业务统一通过 `G.Tables` 访问。
 
 当前导出目标：`cs-simple-json` + `json`。官方文档：[datable.cn](https://www.datable.cn/)。工具版本：仓库内 `Tools/Luban`（Luban v5.1.0）。
 
@@ -10,7 +10,8 @@
 
 ### 1.1 环境
 
-- 本机安装 **.NET SDK 8+**（生成脚本走 `dotnet Tools/Luban/Luban.dll`）。
+- 生成脚本用 `dotnet` 运行已编译的 `Tools/Luban/Luban.dll`。`Tools/Luban/Luban.runtimeconfig.json` 指定 `net8.0`，用 `dotnet --list-runtimes` 确认有 `Microsoft.NETCore.App 8.0.x`。单独导表无需编译工具源码。
+- 需要编译 .NET 项目时，另用 `dotnet --list-sdks` 检查 SDK。命令行宿主的要求见 [PureGameEnv 构建说明](PureGameEnv-构建说明.md)。
 - Unity 2022.3；Package Manager 能拉取 `com.code-philosophy.luban`（`Packages/manifest.json` 中 Gitee Git URL）。
 - 首次打开工程若编译报找不到 `Luban` / `Luban.SimpleJSON`，等 UPM 完成 `luban_unity` 克隆后再刷新。
 
@@ -39,22 +40,23 @@ DataTables\gen_client.bat
 
 ### 1.3 运行时读取
 
-`GEnvProduct` 在 `AddService_Asset()` 之后调用 `AddService_Config()`（命令行无 Asset 服务，则在协程服务之后调用）。`TableConfigService` 用宿主注入的 loader 同步 `Init()`：按 `Tables` 构造器给出的文件名加载 JSON 再 `JSON.Parse`。
+`GEnvProduct` 通过 `AddService_Config()` 注册配表服务。Unity 在注册 Asset 服务后调用，命令行在注册协程服务后调用。`TableConfigService.Init()` 同步构造 `cfg.Tables`。各宿主的加载器按构造器传入的名称读取并解析 JSON，所有表加载后再由 `ResolveRef()` 解析表间引用。
 
-- Unity：`G.Asset.LoadAssetRawFileSync` 读 **PackMainScript** RawFile，文本拷贝后 `Release`。
-- 命令行：`GEnvProduct` 同样调用 `AddService_Config()`，从 `Assets/HotAssets/Config/Luban` 读同名 `.json`。
+- Unity 用 `G.Asset.LoadAssetRawFileSync(name)` 读 **PackMainScript** 的 RawFile，在 `finally` 中调用 `G.Asset.Release(name)`。
+- 命令行从 `AppContext.BaseDirectory` 向上查找 `Assets/HotAssets/Config/Luban/`，读取 `<name>.json`。
 
-业务侧：
+服务注册后，`G.TableConfig` 提供 `ITableConfigService`，可用 `G.TableConfig.Initialized` 查看初始化状态。`G.Tables` 是 `G.TableConfig.Tables` 的快捷入口。下例按主键查询道具名称。
 
 ```csharp
-var row = G.Config.Tables.某表.Get(id);
-var orNull = G.Config.Tables.某表.GetOrDefault(0);
-foreach (var item in G.Config.Tables.某表.DataList) { /* ... */ }
+var row = G.Tables.Tbitem.GetOrDefault(1001);
+if (row != null)
+{
+    G.Log(row.Name);
+}
 ```
 
-- `G.Config`：`IConfigService`（`Assets/HotScripts/Framework/Services/SvcConfig`）。
-- `Tables`：生成类型，命名空间 `cfg`。
-- YooAsset 地址规则为 **AddressByFileName**（无扩展名）。`Tables` 里 `loader("文件名")` 对应资源 `文件名.json`。
+- `Tbitem.GetOrDefault(id)` 在缺少主键时返回 `null`，`Get(id)` 则会抛出异常。遍历用 `G.Tables.Tbitem.DataList`。
+- `Tables.cs` 中的 `loader("demo_tbitem")` 对应 `demo_tbitem.json`。Unity 的 `AddressByFileName` 地址为 `demo_tbitem`，不带扩展名。
 
 ### 1.4 新增一张表（概要）
 
@@ -65,7 +67,7 @@ foreach (var item in G.Config.Tables.某表.DataList) { /* ... */ }
 1. 在 `DataTables/Defines/` 增加或改 XML：定义 bean / table，`input` 指向 CSV，`group` 含 `c`。
 2. 在 `DataTables/Data/` 增加 CSV。第一列是行标记（`##var` / `##` / 数据行留空），其后才是字段；含逗号的单元格加引号。
 3. 跑 `gen_client`。
-4. 用 `G.Config.Tables.表名.Get(...)`；不要手改 `Gen/Luban`。
+4. 核对生成的 `Tables.cs` 中的属性名后，通过 `G.Tables` 读取。例如 `DataTables/Defines/drop.xml` 定义的掉落表可用 `G.Tables.TDropConfig.GetOrDefault(1)` 查询。不要手改 `Gen/Luban`。
 
 **B. Excel 元表 + `#` 文件**
 
@@ -75,23 +77,24 @@ foreach (var item in G.Config.Tables.某表.DataList) { /* ... */ }
 
 Excel / CSV 列约定以 [Luban 文档](https://www.datable.cn/docs/beginner/quickstart) 为准：`##` 开头行为标记或注释。
 
-表名与行 bean 不要同名（生成类都在 `cfg`，会冲突）。表类用 `Get` / `GetOrDefault` / `DataList`；行类型由 schema 的 `value` 决定。
+同一模块内的表名与行 bean 不要同名，以免在同一命名空间内生成重名类。表类用 `Get` / `GetOrDefault` / `DataList`，行类型由 schema 的 `value` 决定。
 
 ### 1.5 日后切二进制（预留，当前不要默认跑）
 
-- 脚本：`DataTables/gen_client_bin.bat`（`-c cs-bin -d bin`）。
-- **不要**与 JSON 生成同时写到同一套 `outputCodeDir`。
-- 运行时只改 `InstallSvc` 里的 loader（Unity 为 `LoadJsonFromAsset`）：同一 `LoadAssetRawFileSync`，改为 `new ByteBuf(handle.GetRawFileData())`，`Tables` 构造器参数类型会随生成代码变成 `ByteBuf`。命令行 loader 改为读 `.bytes`。
-- 扩展名从 `.json` 变为 `.bytes`，AddressByFileName 仍是 `Tables` 里 `loader(...)` 的名字。
+**试验前先隔离代码和数据输出目录。** `DataTables/gen_client_bin.bat` 与 `gen_client.bat` 共用 `outputCodeDir` 和 `outputDataDir`。直接运行二进制脚本可能覆盖现有生成代码，或让两种格式的数据混入同一收集目录。
+
+1. 用 `-c cs-bin -d bin` 在独立目录生成，核对新 `Tables` 构造器的加载器签名和数据文件扩展名。
+2. 当前 `Tables.cs` 和手写的 `SvcConfig/Impl/TableConfigService.cs` 都依赖 `Func<string, JSONNode>`。切换生成目标时，将服务的加载器字段和构造参数同步改为新签名（`Func<string, ByteBuf>`）。
+3. 同步调整 `SvcConfig/InstallSvc.cs` 的两端加载器。Unity 从 RawFile 取 `GetRawFileData()`，保留句柄释放逻辑。命令行按实际文件名读取字节。两端都用字节构造 `ByteBuf`，并核对输出路径、资源地址和收集规则。
 
 ### 1.6 常见问题
 
 | 现象 | 处理 |
 |------|------|
-| `dotnet` 找不到 / SDK 过低 | 安装 .NET 8+，命令行能跑 `dotnet --version` |
+| `dotnet` 找不到或提示缺少框架 | 检查 PATH，运行 `dotnet --list-runtimes` 核对 .NET 8 运行时。仅检查 SDK 版本无法确认运行时是否可用。 |
 | 生成报 schema / 表定义错误 | 先看 `Defines/*.xml` 或 `__tables__.xlsx` 与 CSV/xlsx 是否对齐；看 Console 里 Luban 日志 |
 | 编译找不到 `Luban` 命名空间 | 确认 `com.code-philosophy.luban` 已导入；`HotUpdate.asmdef` 已引用 `Luban.Runtime`（GUID `2a81c6962524d424a8ef5072bd3b0fa0`） |
-| Play 时 load failed / empty | JSON 是否在 `HotAssets/Config/Luban`；收集器 CollectPath 是否指向该目录；地址是否等于 `Tables` 里 `loader("...")` 的名字。Simulate 读不到新 JSON 时，刷新收集器后再进 Play，或重打 **PackMainScript**。 |
+| Play 时 load failed / empty | 检查 `Assets/HotAssets/Config/Luban/` 下的 JSON 是否存在且非空。核对 `PackMainScript` 的 `Config` 分组收集根目录 `Assets/HotAssets/Config`，资源地址须与 `Tables.cs` 中的加载名一致。模拟模式下刷新资源后重新进入 Play。 |
 | PureCsproj 编不过 Gen 代码 | 确认本机 `Library/PackageCache` 已有 `com.code-philosophy.luban`；`PureGameEnv.csproj` 编入该包 `Runtime` 与 `Gen/Luban` |
 
 ---
@@ -128,7 +131,8 @@ XianzyUnity/
 | `Assets/Editor/Luban/` | 仅 Editor；调用 `gen_client.bat`。 |
 | `Assets/HotScripts/Framework/Services/SvcConfig/` | 配表服务。`TableConfigService` 只接收 loader；Unity 走 `G.Asset`，CLI 读 JSON 文件。 |
 | `Assets/HotScripts/Product/Content/Gen/Luban/` | 生成代码，进 `HotUpdate`。与 `UIScripts/Gen` 同属 Product 生成物。 |
-| `Assets/HotAssets/Config/Luban/` | 生成 JSON。YooAsset：`PackMainScript` / Other，`AddressByFileName` + `PackRawFile`，AssetTags=`luban`。 |
+| `Assets/HotAssets/Config/` | `Assets/AssetBundleCollectorSetting.asset` 中 `PackMainScript` 的 `Config` 分组收集此目录。使用 `AddressByFileName` + `PackRawFile`，分组和该收集器的 `AssetTags` 均为空。 |
+| `Assets/HotAssets/Config/Luban/` | 存放生成的 JSON。发布改表内容时需构建脚本 Raw 包 `PackMainScript`，单独执行 `BuildAsset` 不会运行这条 Raw 管线。模式和前置检查见 [HybridTool 使用说明](HybridTool%20使用说明.md)。 |
 | `Packages` 中 `com.code-philosophy.luban` | 运行时 `ByteBuf`、`Luban.SimpleJSON`、`BeanBase`。 |
 
 数据流：
@@ -139,7 +143,7 @@ DataTables Excel/CSV  --gen_client-->  Gen/Luban C#  +  Config/Luban JSON
                                          v                    v
                                    HotUpdate / PureGameEnv    RawFile 或磁盘 JSON
                                          \                         /
-                                          --> TableConfigService --> G.Config.Tables
+                                          --> TableConfigService --> G.Tables
 ```
 
 ---
@@ -156,7 +160,7 @@ DataTables Excel/CSV  --gen_client-->  Gen/Luban C#  +  Config/Luban JSON
 
 XML 适合稳定类型（公共 bean、嵌套结构、业务表定义）。根模块可空，类型进入 `cfg`。
 
-`builtin.xml` 提供值类型 `vector2` / `vector3` / `vector4`（逗号分隔 float）。
+`builtin.xml` 定义的值类型均用逗号分隔分量。`Base.Vector2`、`Base.Vector3`、`Base.Vector4` 的分量为 `float`，`Base.IVector2` 的分量为 `int`。
 
 ### 3.3 `DataTables/Data/`
 
@@ -186,9 +190,9 @@ CSV 第一列是行标记，数据行该列留空；含逗号的单元格必须�
 
 | 文件 | 作用 |
 |------|------|
-| `SvcConfig/Standard/IConfigService.cs` | `Tables` / `Initialized` / `Init`。不关心数据来源。 |
+| `SvcConfig/Standard/ITableConfigService.cs` | 提供 `Tables`、`Initialized` 和 `Init()`，与数据来源无关。 |
 | `SvcConfig/Impl/TableConfigService.cs` | 构造时注入 loader，`new Tables(loader)`。 |
-| `SvcConfig/InstallSvc.cs` | `G.Config`、`AddService_Config()`。`CONSOLE_CLIENT` 读 JSON 文件，否则走 `G.Asset`。 |
+| `SvcConfig/InstallSvc.cs` | 定义 `G.TableConfig`、`G.Tables` 和 `AddService_Config()`。`CONSOLE_CLIENT` 读 JSON 文件，否则走 `G.Asset`。 |
 | `Product/GameEnv/GEnvEx.Product.cs` | `GEnvProduct` 在 `AddService_Asset()` 之后调用 `AddService_Config()`；命令行则在协程服务之后调用。 |
 
-业务以 `G.Config.Tables` 为准。
+实际读表与跨表引用示例见 [SysDebugDemo.Config.cs](../Assets/HotScripts/Product/Content/MainWorlds/System/Debug/SysDebugDemo.Config.cs)。

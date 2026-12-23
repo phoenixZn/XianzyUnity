@@ -1,0 +1,126 @@
+常用 Git 命令（XianzyUnity 核心库 / XNewGame 游戏库）
+先看终端提示符在哪个目录。命令只对当前仓库生效。
+
+游戏库  E:\WorkGitHubZn\XNewGame
+核心库  E:\WorkGitHubZn\XianzyUnity
+备份库  E:\GitBackup\XNewGame.git
+口袋库  P:\GitPocket\XNewGame.git
+
+
+======== 先看状态 ========
+
+git status -sb
+    短状态。第一行 master...某远程/master 表示默认推送目标。
+    ahead N = 本地有 N 个提交还没推走。
+
+git status
+    列出改过、还没提交的文件。红色是未暂存，绿色是已暂存。
+
+git remote -v
+    列出远程地址。游戏库里不应出现 github.com。
+    upstream 的 push 应是 DISABLED。
+
+git log --oneline -15
+    最近 15 条提交，一行一个。
+
+git rev-list --count HEAD
+    当前分支一共有多少个提交。
+
+
+======== 游戏库：每天 ========
+
+cd E:\WorkGitHubZn\XNewGame
+
+git add Assets/HotScripts/XNewGame Assets/XeaseArt
+    把这两个目录放进暂存区。资源和旁边的 .meta 会一起进去。
+    改了别的游戏路径，把路径加在后面。
+
+git commit -m "这次做了什么"
+    把暂存区写成一条提交。没 commit 的修改不在备份库和口袋库里。
+
+git push backup master
+    把新提交推到公司电脑上的备份库。不需要网络。下班做这一条。
+
+git push pocket master
+    把新提交推到移动硬盘。换电脑或要离线全量备份时再做。
+    硬盘没插会失败，公司电脑上的提交还在。
+
+
+======== 核心库：改框架并推 GitHub ========
+
+cd E:\WorkGitHubZn\XianzyUnity
+
+git pull
+    开工前把 GitHub 上的 master 接进来。
+
+git add 改过的路径
+git commit -m "框架改动说明"
+
+git log --oneline origin/master..HEAD
+    列出「本地有、GitHub 还没有」的提交，也就是接下来会推上去的内容。
+    里面若有游戏文件，不要 push。
+
+git push
+    推上 GitHub。这条只在核心库里用。
+
+
+======== 游戏库：把核心更新并进来 ========
+
+cd E:\WorkGitHubZn\XNewGame
+
+git fetch upstream
+    从旁边的核心库下载新提交，不改当前文件。
+
+git log --oneline HEAD..upstream/master
+    列出「核心库有、游戏库还没有」的提交。什么都没打印就不用合并。
+
+git merge upstream/master --no-edit
+    整包并入。然后 git push backup master。
+
+git merge --abort
+    合并冲突又拿不准时，放弃这次并入，回到合并前。
+
+
+======== 笔记本（口袋库） ========
+
+git pull pocket master --no-edit
+    开工：把口袋库里的新提交接进来。
+
+git push pocket master
+    收工：推回口袋库。成功后再拔硬盘。
+
+回到公司后再做：
+    git pull pocket master --no-edit
+    git push backup master
+
+
+======== 少用 ========
+
+git cherry-pick 提交哈希
+    只要核心库里某一个提交，不要整包时用。从旧到新逐个挑。
+git cherry-pick --abort
+    放弃当前这一笔还没完成的挑提交。
+
+git format-patch -1 提交哈希 -o E:\WorkGitHubZn\补丁暂存
+    游戏库里一笔纯框架提交，打成补丁，准备回迁核心库。
+git am 补丁文件.patch
+    在核心库应用该补丁。失败则 git am --abort。
+
+git bundle create E:\GitBackup\XNewGame-日期.bundle --all
+    打一个单文件全量快照。
+git bundle verify 那个文件.bundle
+    检查快照是否有效。
+
+git commit --allow-empty -m "说明"
+    不改文件，只留一条提交说明。分家起点用过。
+
+
+======== 不要用 ========
+
+git push --all
+git push --force
+git push --no-verify
+    --no-verify 会跳过游戏库的推送钩子。
+
+不要在游戏库 git push upstream
+    推送地址已是 DISABLED，失败才是对的。
