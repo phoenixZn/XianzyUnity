@@ -4,6 +4,8 @@
 
 PureGameEnv 在终端中运行 Unity 工程的共享 C# 逻辑。准备好本机依赖后，无需启动 Unity 编辑器即可编译代码、手动操作游戏流程，或自动检查登录、开战和返回主页。
 
+终端直接编译共享源码，跳过 Unity 的启动器和 YooAsset 补丁流程。普通模式和启用 HybridCLR 的工程都可沿用下列步骤，无需安装 HybridCLR 工具链或复制热更 DLL。第 3 节列出的 Unity 托管引用和 Luban 依赖仍需准备。
+
 主工程 [PureGameEnv.csproj](../PureCsproj/PureGameEnv/PureGameEnv.csproj) 通过项目引用构建 [UniTask](../PureCsproj/UniTask/UniTask.csproj) 和 [LitMotion](../PureCsproj/LitMotion/LitMotion.csproj) 子集。用 IDE 时可打开 [PureGameEnv.sln](../PureCsproj/PureGameEnv.sln)。目录组织约定见 [PureCsproj 总览](../PureCsproj/Readme.md)。
 
 ## 2. 快速开始

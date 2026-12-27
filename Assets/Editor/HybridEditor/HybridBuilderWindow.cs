@@ -9,6 +9,7 @@ using UnityEngine.UIElements;
 using YooAsset.Editor;
 
 
+/// <summary>保留工程构建配置和窗口，仅在启用热更新时连接可选的构建工具。</summary>
 public class HybridBuilderWindow : EditorWindow
 {
     private HybridBuilderSettings _hybridBuilderSettings;
@@ -27,11 +28,20 @@ public class HybridBuilderWindow : EditorWindow
         window.minSize = new Vector2(800, 600);
     }
 
+    /// <summary>重载后重新判断代码模式，防止旧窗口继续使用已卸载的构建步骤。</summary>
     public void CreateGUI()
     {
         try
         {
             VisualElement root = this.rootVisualElement;
+            root.Clear();
+            if (!AppConfig.HybridClrEnabled)
+            {
+                // 普通模式尚未接入此构建窗口，避免将混合用途的 Raw 包当作普通 AB 处理。
+                root.Add(new HelpBox("当前为普通模式，可直接在编辑器中运行。此窗口仅支持热更新构建，" +
+                    "如需使用，请选择 XTools/代码运行模式/启用 HybridCLR。", HelpBoxMessageType.Info));
+                return;
+            }
 
             // 加载布局文件
             var visualAsset = UxmlLoader.LoadWindowUXML<HybridBuilderWindow>();
@@ -105,9 +115,35 @@ public class HybridBuilderWindow : EditorWindow
         _hybridRuntimeSettingMenu.text = _hybridBuilderSettings.RuntimeSettings.name;
         var buildTarget = EditorUserBuildSettings.activeBuildTarget;
 
-        var viewer =
-            new HybridScriptableBuildPipelineViewer(buildTarget, _hybridBuilderSettings, _container);
+        var buildTools = GetBuildTools();
+        if (!buildTools.IsInstalled)
+        {
+            _container.Add(new HelpBox("热更构建待准备。请在构建前通过 HybridCLR/Installer... 安装匹配的工具链。" +
+                "编辑器 Play 无需安装。", HelpBoxMessageType.Warning));
+        }
 
+        new HybridScriptableBuildPipelineViewer(buildTarget, _hybridBuilderSettings, _container, buildTools);
+    }
+
+    /// <summary>查找可选包提供的唯一构建工具，包缺失或重复时拒绝继续操作。</summary>
+    internal static IHybridBuildTools GetBuildTools()
+    {
+        Type implementation = null;
+        foreach (var type in TypeCache.GetTypesDerivedFrom<IHybridBuildTools>())
+        {
+            if (!type.IsClass || type.IsAbstract || type.ContainsGenericParameters)
+                continue;
+
+            if (implementation != null)
+                throw new InvalidOperationException($"检测到多个热更新构建工具，无法确定使用哪一个。{implementation.FullName}, {type.FullName}");
+
+            implementation = type;
+        }
+
+        if (implementation == null)
+            throw new InvalidOperationException("未找到热更新构建工具，请检查 HybridCLR 适配包是否已安装并完成编译。");
+
+        return (IHybridBuildTools)Activator.CreateInstance(implementation);
     }
 
     /// <summary>

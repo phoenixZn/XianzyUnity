@@ -14,6 +14,7 @@ using Newtonsoft.Json;
 using UnityEditor.Build.Reporting;
 
 
+/// <summary>提供热更新模式专用的 Android 构建、元数据分析和 DLL 生成菜单。</summary>
 public class BuildHelper
 {
     /// <summary>
@@ -21,7 +22,7 @@ public class BuildHelper
     /// </summary>
     public static string ProjectPath = Directory.GetParent(Application.dataPath).FullName;
 
-    // Start is called before the first frame update
+    /// <summary>按工程设置的顺序返回已启用场景，构建工具无需引用业务程序集。</summary>
     public static string[] GetBuildScenes()
     {
         List<string> names = new List<string>();
@@ -33,8 +34,6 @@ public class BuildHelper
                 names.Add(e.path);
         }
 
-        DemoHotRoot launcher = new DemoHotRoot();
-        launcher.CallTestByBuildHelper();
         return names.ToArray();
     }
 

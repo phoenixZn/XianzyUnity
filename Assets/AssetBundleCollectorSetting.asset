@@ -27,7 +27,7 @@ MonoBehaviour:
     - GroupName: PatchedAOTDLL
       GroupDesc: "AOT\u8865\u5145"
       AssetTags: 
-      ActiveRuleName: EnableGroup
+      ActiveRuleName: XeaseHybridDllGroup
       Collectors:
       - CollectPath: Assets/HotAssets/Dll_PatchedAOT
         CollectorGUID: 102f55701a56e2d4cb11f0bf1e5b472a
@@ -40,7 +40,7 @@ MonoBehaviour:
     - GroupName: HotUpdateDLL
       GroupDesc: "\u70ED\u66F4\u65B0\u4EE3\u7801"
       AssetTags: 
-      ActiveRuleName: EnableGroup
+      ActiveRuleName: XeaseHybridDllGroup
       Collectors:
       - CollectPath: Assets/HotAssets/Dll_HotUpdate
         CollectorGUID: f4260c78318878841b48f22e19aef9a7

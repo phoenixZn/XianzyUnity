@@ -3,7 +3,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
-using HybridCLR.Editor.Commands;
 using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
@@ -11,24 +10,31 @@ using UnityEngine.UIElements;
 
 namespace YooAsset.Editor
 {
+    /// <summary>组织热更新构建流程，通过可选工具执行与插件相关的步骤。</summary>
     internal class HybridScriptableBuildPipelineViewer : HybridBuildPipeViewerBase
     {
-        private HybridBuilderSettings _hybridBuilderSettings;
-
-        Dictionary<string,string> RuntimePackages;
-        public HybridScriptableBuildPipelineViewer(BuildTarget buildTarget,
-            HybridBuilderSettings hybridBuilderSettings, VisualElement parent)
-            : base(EBuildPipeline.ScriptableBuildPipeline, buildTarget, hybridBuilderSettings, parent)
-        {
-            _hybridBuilderSettings = hybridBuilderSettings;
-            RuntimePackages=new Dictionary<string, string>();
-        }
+        //////////////////////////////////////////////////////////////////////////
+        /// HybridBuildPipeViewerBase:override
 
         /// <summary>
         /// 执行构建
         /// </summary>
         protected override void ExecuteBuild()
         {
+            // Play 期间两个 DLL 收集组被关闭，不能用此时的收集结果发布热更资源。
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Debug.LogError("请退出 Play 后再构建热更新资源。");
+                return;
+            }
+
+            // 构建按钮通过 delayCall 调度，切换模式过程中可能已关闭插件回调。
+            if (!AppConfig.HybridClrEnabled || !_buildTools.Enabled)
+            {
+                Debug.LogError("热更新构建已停用，请确认代码运行模式。");
+                return;
+            }
+
             if (_hybridBuilderSettings.hybridBuildOption == HybridBuildOption.None)
             {
                 return;
@@ -37,7 +43,7 @@ namespace YooAsset.Editor
             switch (_hybridBuilderSettings.hybridBuildOption)
             {
                 case HybridBuildOption.BuildScript:
-                    if (!BuildHelper.CheckAccessMissingMetadata())
+                    if (!_buildTools.CheckAccessMissingMetadata())
                     {
                         Debug.unityLogger.LogError("BuildPiepeline", $"热更新代码引用了被裁切的类,应执行Build Application流程");
                         return;
@@ -73,7 +79,7 @@ namespace YooAsset.Editor
 
                     break;
                 case HybridBuildOption.BuildAll:
-                    if (!BuildHelper.CheckAccessMissingMetadata())
+                    if (!_buildTools.CheckAccessMissingMetadata())
                     {
                         Debug.unityLogger.LogError("BuildPiepeline", $"热更新代码引用了被裁切的类,应执行Build Application流程");
                         return;
@@ -109,6 +115,28 @@ namespace YooAsset.Editor
         }
 
 
+        //////////////////////////////////////////////////////////////////////////
+        /// This:
+
+        // 构建窗口当前选中的打包设置。
+        private readonly HybridBuilderSettings _hybridBuilderSettings;
+
+        // 与本次窗口视图绑定，程序集重载后由窗口重新选择实现。
+        private readonly IHybridBuildTools _buildTools;
+
+        // 构建成功后写入运行时配置的包名与版本。
+        private Dictionary<string,string> RuntimePackages;
+
+        /// <summary>将当前目标和构建设置绑定到窗口选定的热更新工具。</summary>
+        public HybridScriptableBuildPipelineViewer(BuildTarget buildTarget,
+            HybridBuilderSettings hybridBuilderSettings, VisualElement parent, IHybridBuildTools buildTools)
+            : base(EBuildPipeline.ScriptableBuildPipeline, buildTarget, hybridBuilderSettings, parent)
+        {
+            _hybridBuilderSettings = hybridBuilderSettings;
+            _buildTools = buildTools;
+            RuntimePackages=new Dictionary<string, string>();
+        }
+
         bool BuildApplication()
         {
             var activeBuildTarget = EditorUserBuildSettings.activeBuildTarget;
@@ -116,9 +144,8 @@ namespace YooAsset.Editor
             switch (activeBuildTarget)
             {
                 case BuildTarget.Android:
-                    return BuildHelper.BuildAPK(_hybridBuilderSettings.GetBuildOutputPath(),
+                    return _buildTools.BuildAPK(_hybridBuilderSettings.GetBuildOutputPath(),
                         _hybridBuilderSettings.GetCurrentVersion(true));
-                    break;
             }
 
             return false;
@@ -335,9 +362,7 @@ namespace YooAsset.Editor
             buildParameters.UseAssetDependencyDB = _hybridBuilderSettings.isUseAssetDependDB;
             buildParameters.EncryptionServices = CreateEncryptionInstance();
 
-            HybrdiScriptableBuildPipeline pipeline = new HybrdiScriptableBuildPipeline();
-            var buildResult = pipeline.Run(buildParameters, true);
-            return buildResult.Success;
+            return _buildTools.BuildScriptPackage(buildParameters);
         }
 
         bool BuildAsset(string packageName)

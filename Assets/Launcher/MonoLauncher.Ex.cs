@@ -1,5 +1,5 @@
+using System;
 using System.Collections.Generic;
-using System.Reflection;
 using Newtonsoft.Json;
 using UniFramework.Event;
 using YooAsset;
@@ -58,7 +58,7 @@ namespace Launcher
                 LS_InitPackage → LS_RequestPackageVersion → LS_UpdatePackageManifest → 
                 LS_CreateDownloader → LS_DownloadPackageFiles → LS_DownloadPackageOver → 
                 LS_ClearCacheBundle → LS_EndPatch（循环处理多个包）→ 
-                LS_LoadMetadataForAOTAssemblies → LS_LoadHotUpdateAssemblies → 
+                （仅热更 Player 补充 AOT 元数据并加载热更程序集）→
                 LS_SetDefaultPackage → LS_StartGame
              */
             
@@ -82,12 +82,9 @@ namespace Launcher
             _fsm.AddState("LS_DownloadPackageOver", new LStateDownloadPackageOver());
             // 清理缓存
             _fsm.AddState("LS_ClearCacheBundle", new LStateClearCacheBundle());
-            // 补丁完成
-            _fsm.AddState("LS_EndPatch", new LStateEndPatch());
-            // 加载AOT元数据
-            _fsm.AddState("LS_LoadMetadataForAOTAssemblies", new LStateLoadMetadataForAOTAssemblies());
-            // 加载热更新程序集
-            _fsm.AddState("LS_LoadHotUpdateAssemblies", new LStateLoadHotUpdateAssemblies());
+            // 注册时一次确定所有包就绪后的去向，确保只跳转到本次注册的状态。
+            var afterPatchStateID = RegisterCodeLoadingStates();
+            _fsm.AddState("LS_EndPatch", new LStateEndPatch(afterPatchStateID));
             // 设置默认资源包
             _fsm.AddState("LS_SetDefaultPackage", new LStateSetDefaultPackage());
             // 启动游戏
@@ -125,6 +122,19 @@ namespace Launcher
 
             // 启动状态机
             _fsm.Start("LS_InitApp");
+        }
+
+        // Editor 的所有资源模式和普通 Player 都使用 Unity 已编译的业务程序集。
+        private string RegisterCodeLoadingStates()
+        {
+            if (UnityEngine.Application.isEditor || !AppConfig.HybridClrEnabled)
+                return "LS_SetDefaultPackage";
+
+            // 热更 Player 已从主包排除业务程序集，注册器缺失时必须终止启动。
+            const string registrarName = "Launcher.HybridClrStateRegistrar, Xease.HybridCLR.Runtime";
+            var registrarType = Type.GetType(registrarName, throwOnError: true);
+            var registrar = (IHotUpdateStateRegistrar)Activator.CreateInstance(registrarType);
+            return registrar.Register(_fsm);
         }
 
         /// <summary>

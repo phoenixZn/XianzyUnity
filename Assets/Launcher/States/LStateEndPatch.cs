@@ -1,5 +1,3 @@
-using UnityEngine;
-
 namespace Launcher
 {
     /// <summary>
@@ -7,6 +5,23 @@ namespace Launcher
     /// </summary>
     public class LStateEndPatch : LauncherState
     {
+        //////////////////////////////////////////////////////////////////////////
+        /// This:
+
+        // 启动时确定，仅在最后一个包完成后使用。
+        private readonly string _afterPatchStateID;
+
+        /// <summary>
+        /// 指定所有包完成后进入的代码加载或默认资源包设置状态。
+        /// </summary>
+        public LStateEndPatch(string afterPatchStateID)
+        {
+            _afterPatchStateID = afterPatchStateID;
+        }
+
+        //////////////////////////////////////////////////////////////////////////
+        /// LauncherState:override
+
         public override void Enter()
         {
             base.Enter();
@@ -30,6 +45,9 @@ namespace Launcher
             base.Update(dt);
         }
 
+        /// <summary>
+        /// 有剩余包时继续初始化下一包，否则进入启动器选定的后续状态。
+        /// </summary>
         public override string CheckTransitions()
         {
             // 检查是否还有下一个包需要处理
@@ -55,8 +73,7 @@ namespace Launcher
                 }
             }
             
-            // 所有包处理完成，转到加载AOT元数据
-            return "LS_LoadMetadataForAOTAssemblies";
+            return _afterPatchStateID;
         }
     }
 }

@@ -1,0 +1,15 @@
+{
+    "name": "Xease.HybridCLR.Editor",
+    "rootNamespace": "",
+    "references": [
+        "GUID:641aef80ce2536e49aca88a4daaca503",
+        "GUID:bc6f510b8c221f848b93901d9adee1ee",
+        "GUID:2373f786d14518f44b0f475db77ba4de",
+        "GUID:4d1926c9df5b052469a1c63448b7609a",
+        "GUID:e34a5702dd353724aa315fb8011f08c3"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}

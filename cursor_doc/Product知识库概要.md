@@ -146,9 +146,11 @@
 
 资源根为 `Assets/HotAssets/`（[AppConfig.HotAssetFolderName](../Assets/AOTScripts/AppConfig.cs)）。收集范围见 [AssetBundleCollectorSetting](../Assets/AssetBundleCollectorSetting.asset)。
 
+普通模式和启用 HybridCLR 后都需要 `PackMainScript` 的配置、文本与音频数据。[XeaseHybridDllGroup](../Assets/Editor/HybridEditor/XeaseHybridDllGroup.cs#L12) 只控制两个 DLL 分组。普通模式、Editor Play 及准备进入 Play 时均跳过它们。使用远端资源时，下载内容仍取决于已发布的清单。
+
 | 资源包 | 路径与内容 |
 |---|---|
-| `PackMainScript` 原始文件 | `Dll_HotUpdate/`、`Dll_PatchedAOT/` 下的程序集字节、`HotUpdateDLLs.txt` 和 `AOTDLLs.txt` |
+| `PackMainScript` 仅热更构建收集 | `Dll_HotUpdate/`、`Dll_PatchedAOT/` 下的热更程序集和 AOT 元数据字节、`HotUpdateDLLs.txt` 和 `AOTDLLs.txt` |
 | `PackMainScript` 配置 | `Config/App/language.json`、`Config/Engine/DeviceProfile/`、`Config/Luban/` 表 JSON |
 | `PackMainScript` 文本 | `Localization/{en,zh_cn,zh_tw}/str_main/` 下的 `battle.json`、`common.json`、`item.json` |
 | `PackMainScript` 音频配置 | `Demo/Audio/Config/Bank/*.kab`、`Demo/Audio/Config/Meta/AudioMeta.json` |
