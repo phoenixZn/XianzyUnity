@@ -7,7 +7,7 @@ Unity 主工程（`Assets/`）的**附加工程目录**。从纯 C# 命令行工
 Unity 工程编译依赖 Editor 管线、程序集定义与大量 Unity 特有 API，纯逻辑代码的编译错误往往要到进 Editor 或打热更包时才会暴露。PureCsproj 提供一条轻量的 `dotnet build` 路径：
 
 - **源码仍留在 `Assets/HotScripts/`**，不在此目录复制业务代码，避免双份维护。
-- **筛选规则与 Unity 侧 UnityParting 约定一致**（排除 `.Unity` 目录与 `*.Unity.cs`），保证「纯 C# 视图」与主工程分层语义对齐。
+- **各子工程在自己的 `.csproj` 中筛选源码**，通过 `Compile Include` 和 `Compile Remove` 决定哪些文件参与编译。
 - **最小 Unity 引用**放在本目录。编译期 Shim 默认留在各工程 `src/shim/`。
 
 当前已有子工程 `PureGameEnv/`（命令行宿主）、`UniTask/`（Cysharp UniTask 的 NetCore 子集）与 `LitMotion/`（数值 Tween 的 Manual + 托管更新核子集）。后续可按同样约定在此目录下继续添加其他纯 C# 验证工程。
@@ -63,12 +63,12 @@ PureCsproj/
 
 - `Assets/HotScripts/Framework`、`Assets/HotScripts/Product` 下全部 `.cs`（通配 include）
 
-**排除规则**（与 `XEditor.UnityPartingTool` 语义一致）：
+**排除范围**由 [PureGameEnv.csproj](PureGameEnv/PureGameEnv.csproj) 中的 `Compile Remove` 指定。
 
 - 路径段以 `.Unity` 结尾的目录内所有 `.cs`
 - 文件名（去扩展名）以 `.Unity` 结尾的 `*.Unity.cs`
-- 额外 `Compile Remove`：仍依赖 Unity 资源 / 第三方 Unity 程序集、且短期无法用抽象替代的单文件  
-  - 当前示例：`Assets/HotScripts/Product/GEnv.Ex.cs`（依赖 `Services.Unity` 中的 `AssetService` / `AppConfig`，不引入 YooAsset 等程序集）
+- 所有 `Editor/` 目录下的编辑器脚本
+- `Product/Content/UIScripts/` 下的 UI 脚本
 
 新增子工程时，include 范围按模块调整，但 **exclude 规则应保持一致**，避免把 Unity 绑定代码拉进纯 C# 编译。
 

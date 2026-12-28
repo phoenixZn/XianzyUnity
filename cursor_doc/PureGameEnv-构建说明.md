@@ -134,7 +134,7 @@ CLI 和 TUI 共用 [HostCommands](../PureCsproj/PureGameEnv/src/HostCommands.cs)
 
 [PureGameEnv.csproj](../PureCsproj/PureGameEnv/PureGameEnv.csproj) 编入本工程的 `Program.cs`、`src/**/*.cs` 和 Luban 运行时源码。对 `Assets/HotScripts/Framework/` 与 `Assets/HotScripts/Product/` 下的 C# 源码，按以下规则筛选。
 
-- 排除名称以 `.Unity` 结尾的目录及 `*.Unity.cs` 文件，与 `XEditor.UnityPartingTool` 的分层规则一致。
+- 排除名称以 `.Unity` 结尾的目录及 `*.Unity.cs` 文件。
 - 排除所有名为 `Editor` 的目录。终端工程不引用 `UnityEditor.dll`，无法使用 `CustomEditor`、`MenuItem` 等编辑器 API。
 - 排除 `Product/Content/UIScripts/`，这些脚本依赖 `SvcUI.Unity` 和 `UnityEngine.UI`。
 
