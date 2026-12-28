@@ -1,4 +1,4 @@
-/// <summary>常驻构建窗口和模式切换菜单通过此接口使用可选包提供的热更新工具。</summary>
+/// <summary>常驻构建窗口和模式切换菜单通过此接口使用按需编译的热更新工具。</summary>
 public interface IHybridBuildTools
 {
     /// <summary>插件构建回调的开关。写入时同步保存插件的工程设置。</summary>

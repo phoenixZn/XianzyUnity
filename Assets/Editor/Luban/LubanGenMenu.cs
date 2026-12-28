@@ -13,7 +13,7 @@ public static class LubanGenMenu
     /// <summary>
     /// 运行客户端 JSON 生成脚本，成功后刷新资源数据库。
     /// </summary>
-    [MenuItem("HybridTool/生成 Luban 配置")]
+    [MenuItem("XTools/Luban/生成 Luban 配置", false, 105)]
     public static void GenerateClientJson()
     {
         string projectRoot = Directory.GetParent(Application.dataPath).FullName;

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public static class AppConfig
 {
-    /// <summary>由项目适配包决定代码模式。编辑器 Play 始终使用 Unity 已编译的业务程序集。</summary>
+    /// <summary>由 HybridCLR 插件是否安装决定代码模式。编辑器 Play 始终使用 Unity 已编译的业务程序集。</summary>
     public static bool HybridClrEnabled
     {
         get

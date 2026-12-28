@@ -20,7 +20,7 @@ namespace Launcher
         /// <summary>
         /// 运行时设置
         /// </summary>
-        public HybridRuntimeSettings RuntimeSettings;
+        public AppRuntimeSettings RuntimeSettings;
 
         /// <summary>
         /// 运行时设置路径（用于网络加载）
@@ -54,7 +54,7 @@ namespace Launcher
         private void InitLaunchFSM()
         {
             /*  完整的状态流程为：
-                LS_InitApp → LS_LoadHybridRuntimeSettings（如果需要）→ LS_InitYooAsset → 
+                LS_InitApp → LS_LoadAppRuntimeSettings（如果需要）→ LS_InitYooAsset →
                 LS_InitPackage → LS_RequestPackageVersion → LS_UpdatePackageManifest → 
                 LS_CreateDownloader → LS_DownloadPackageFiles → LS_DownloadPackageOver → 
                 LS_ClearCacheBundle → LS_EndPatch（循环处理多个包）→ 
@@ -64,8 +64,8 @@ namespace Launcher
             
             // 初始化App（游戏管理器、事件系统、加载更新页面）
             _fsm.AddState("LS_InitApp", new LStateInitApp());
-            // 加载Hybrid运行时设置（如果需要）
-            _fsm.AddState("LS_LoadHybridRuntimeSettings", new LStateLoadHybridRuntimeSettings());
+            // 加载应用运行时设置（如果需要）
+            _fsm.AddState("LS_LoadAppRuntimeSettings", new LStateLoadAppRuntimeSettings());
             // 初始化YooAsset资源系统
             _fsm.AddState("LS_InitYooAsset", new LStateInitYooAsset());
             // 初始化资源包
@@ -92,7 +92,7 @@ namespace Launcher
 
             // 设置初始数据
             _fsm.SetBlackboardValue(LSVKey.LSV_PlayMode, PlayMode);
-            _fsm.SetBlackboardValue(LSVKey.LSV_HybridRuntimeSettings, RuntimeSettings);
+            _fsm.SetBlackboardValue(LSVKey.LSV_AppRuntimeSettings, RuntimeSettings);
             _fsm.SetBlackboardValue(LSVKey.LSV_RuntimeSettingsPath, RuntimeSettingsPath);
             _fsm.SetBlackboardValue(LSVKey.LSV_ScriptPackageName, AppConfig.MainScriptRawPackageName);
             _fsm.SetBlackboardValue(LSVKey.LSV_GamePackageName, AppConfig.DefaultAssetPackageName);
@@ -184,7 +184,7 @@ namespace Launcher
     public partial class LSVKey
     {
         public const string LSV_PlayMode              = "LSV_PlayMode";              // YooAsset运行模式
-        public const string LSV_HybridRuntimeSettings = "LSV_HybridRuntimeSettings"; // 混合运行时配置实例
+        public const string LSV_AppRuntimeSettings    = "LSV_AppRuntimeSettings";    // 应用运行时配置实例
         public const string LSV_RuntimeSettingsPath   = "LSV_RuntimeSettingsPath";   // 运行时配置加载路径
         public const string LSV_ScriptPackageName     = "LSV_ScriptPackageName";     // 热更程序集所在包名
         public const string LSV_GamePackageName       = "LSV_GamePackageName";       // 游戏默认资源包名

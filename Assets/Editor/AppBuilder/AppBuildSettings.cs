@@ -7,7 +7,8 @@ using UnityEngine.Serialization;
 using YooAsset;
 using YooAsset.Editor;
 
-public enum HybridBuildOption
+/// <summary>指定本次构建涉及的应用、资源包和脚本包。</summary>
+public enum AppBuildOption
 {
     /// <summary>
     /// 不进行任何构建
@@ -36,8 +37,9 @@ public enum HybridBuildOption
     BuildApplication,
 }
 
-[CreateAssetMenu(fileName = "HybridBuilderSettings", menuName = "Scriptable Objects/HybridBuilderSettings")]
-public class HybridBuilderSettings : ScriptableObject
+/// <summary>保存 App Builder 的输出目录、版本和打包选项。</summary>
+[CreateAssetMenu(fileName = "AppBuildSettings", menuName = "Scriptable Objects/AppBuildSettings")]
+public class AppBuildSettings : ScriptableObject
 {
     void OnEnable()
     {
@@ -47,7 +49,7 @@ public class HybridBuilderSettings : ScriptableObject
         }
     }
     
-    public HybridRuntimeSettings RuntimeSettings;
+    public AppRuntimeSettings RuntimeSettings;
 
     
     /// <summary>
@@ -341,20 +343,21 @@ public class HybridBuilderSettings : ScriptableObject
     [SerializeField] private string _assetBuildinFileCopyParams;
 
     /// <summary>
-    /// 混合构建选项
+    /// 应用构建选项
     /// </summary>
-    public HybridBuildOption hybridBuildOption
+    public AppBuildOption appBuildOption
 
     {
-        get => _hybridBuildOption;
+        get => _appBuildOption;
         set
         {
-            _hybridBuildOption = value;
+            _appBuildOption = value;
             EditorUtility.SetDirty(this);
         }
     }
 
-    [SerializeField] private HybridBuildOption _hybridBuildOption;
+    [FormerlySerializedAs("_hybridBuildOption")]
+    [SerializeField] private AppBuildOption _appBuildOption;
 
 
     public string GetCurrentVersion(bool isBuild)

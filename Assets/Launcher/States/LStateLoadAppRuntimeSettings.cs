@@ -7,9 +7,9 @@ using YooAsset;
 namespace Launcher
 {
     /// <summary>
-    /// 加载Hybrid运行时设置状态
+    /// 加载应用运行时设置并写入启动状态机的黑板。
     /// </summary>
-    public class LStateLoadHybridRuntimeSettings : LauncherState
+    public class LStateLoadAppRuntimeSettings : LauncherState
     {
         private bool _isCompleted = false;
         private string _nextStateID = null;
@@ -21,7 +21,7 @@ namespace Launcher
             PatchEventDefine.PatchStepsChange.SendEventMessage("加载运行时设置！");
             _isCompleted = false;
             _nextStateID = null;
-            LoadHybridRuntimeSettings().Forget();
+            LoadAppRuntimeSettings().Forget();
         }
 
         public override void Leave()
@@ -45,12 +45,12 @@ namespace Launcher
             return _stateID; // 保持当前状态
         }
 
-        async UniTaskVoid LoadHybridRuntimeSettings()
+        async UniTaskVoid LoadAppRuntimeSettings()
         {
             var runtimeSettingsPath = (string)_contextRef.GetBlackboardValue(LSVKey.LSV_RuntimeSettingsPath);
             if (string.IsNullOrEmpty(runtimeSettingsPath))
             {
-                _contextRef.LogInfo("xCore: LState LoadHybridRuntimeSettings RuntimeSettingsPath == Null");
+                _contextRef.LogInfo("xCore: LState LoadAppRuntimeSettings RuntimeSettingsPath == Null");
                 _nextStateID = "LS_InitYooAsset";
                 _isCompleted = true;
                 return;
@@ -63,7 +63,7 @@ namespace Launcher
             
             if (request.result != UnityWebRequest.Result.Success)
             {
-                _contextRef.LogError($"xCore: LState LoadHybridRuntimeSettings Load Failed: {request.error}");
+                _contextRef.LogError($"xCore: LState LoadAppRuntimeSettings Load Failed: {request.error}");
                 _nextStateID = "LS_InitYooAsset";
                 _isCompleted = true;
                 return;
@@ -72,15 +72,15 @@ namespace Launcher
             var data = request.downloadHandler.text;
             if (string.IsNullOrEmpty(data))
             {
-                _contextRef.LogInfo("xCore: LState LoadHybridRuntimeSettings data is Null");
+                _contextRef.LogInfo("xCore: LState LoadAppRuntimeSettings data is Null");
                 _nextStateID = "LS_InitYooAsset";
                 _isCompleted = true;
                 return;
             }
             
-            _contextRef.LogInfo($"xCore: LState LoadHybridRuntimeSettings download: {data}");
-            var runtimeSettings = JsonConvert.DeserializeObject<HybridRuntimeSettings>(data);
-            _contextRef.SetBlackboardValue(LSVKey.LSV_HybridRuntimeSettings, runtimeSettings);
+            _contextRef.LogInfo($"xCore: LState LoadAppRuntimeSettings download: {data}");
+            var runtimeSettings = JsonConvert.DeserializeObject<AppRuntimeSettings>(data);
+            _contextRef.SetBlackboardValue(LSVKey.LSV_AppRuntimeSettings, runtimeSettings);
             
             _nextStateID = "LS_InitYooAsset";
             _isCompleted = true;

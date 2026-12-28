@@ -1,25 +1,22 @@
 using System;
 using System.IO;
-using System.Linq;
 using UnityEditor;
 using UnityEditor.PackageManager;
 using UnityEditor.PackageManager.Requests;
 using UnityEngine;
 using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 
-/// <summary>成对切换 HybridCLR 及项目适配包。当前模式由 AOTPublic 重编译后的只读属性提供。</summary>
+/// <summary>通过安装或移除 HybridCLR 插件切换模式，脚本重载后核对 AOTPublic 的编译结果。</summary>
 internal sealed class CodeModeSwitcher
 {
     // 两个菜单共用切换流程，勾选状态取自已编译的模式。
     private const string BuiltInMenu = "XTools/代码运行模式/普通模式";
     private const string HybridMenu = "XTools/代码运行模式/启用 HybridCLR";
 
-    // Git 版本与原工程锁文件一致。本地路径相对于 Packages/manifest.json。
+    // 固定与工程适配代码配套的插件提交，避免安装时跟随远端分支更新。
     private const string PluginName = "com.code-philosophy.hybridclr";
     private const string PluginCommit = "59a3c3974a6e435e0ed57fb9af61fbbc6d17a8b7";
     private const string PluginUrl = "https://gitee.com/focus-creative-games/hybridclr_unity.git#" + PluginCommit;
-    private const string AdapterName = "com.xease.hybridclr";
-    private const string AdapterPath = "Integrations/HybridCLR";
 
     // UPM 更新可能先触发脚本域重载，只在本次编辑器会话内保留未完成的操作。
     private const string PendingKey = "Xease.CodeMode.Pending";
@@ -28,20 +25,20 @@ internal sealed class CodeModeSwitcher
     private const double ReloadTimeout = 90;
 
     // 一次菜单操作持有一个请求，脚本域重载后由 ResumeSwitch 接管校验。
-    private AddAndRemoveRequest _request;
+    private Request _request;
     // UPM 完成后才开始等待脚本重载，下载时间不计入。
     private double _reloadDeadline;
 
-    [MenuItem(BuiltInMenu)]
+    [MenuItem(BuiltInMenu, false, 103)]
     private static void UseBuiltIn() => new CodeModeSwitcher().Begin(false);
 
-    [MenuItem(HybridMenu)]
+    [MenuItem(HybridMenu, false, 104)]
     private static void UseHybrid() => new CodeModeSwitcher().Begin(true);
 
-    [MenuItem(BuiltInMenu, true)]
+    [MenuItem(BuiltInMenu, true, 103)]
     private static bool ValidateBuiltIn() => ValidateMenu(BuiltInMenu, !AppConfig.HybridClrEnabled);
 
-    [MenuItem(HybridMenu, true)]
+    [MenuItem(HybridMenu, true, 104)]
     private static bool ValidateHybrid() => ValidateMenu(HybridMenu, AppConfig.HybridClrEnabled);
 
     private static bool ValidateMenu(string menu, bool selected)
@@ -56,14 +53,9 @@ internal sealed class CodeModeSwitcher
     {
         try
         {
-            var installed = PackageInfo.GetAllRegisteredPackages()
-                .Where(p => p.name == AdapterName || p.name == PluginName)
-                .Select(p => p.name).ToArray();
-            if (enable && !File.Exists($"{AdapterPath}/package.json"))
-                throw new FileNotFoundException($"缺少项目适配包，请恢复 {AdapterPath}/package.json。");
-
             // 再次点选当前模式可以复核配置，避免重复拉取插件。
-            if (enable == AppConfig.HybridClrEnabled && installed.Length == (enable ? 2 : 0))
+            var installed = PackageInfo.FindForPackageName(PluginName) != null;
+            if (installed == enable)
             {
                 VerifyMode(enable);
                 return;
@@ -72,18 +64,18 @@ internal sealed class CodeModeSwitcher
             SessionState.SetString(PendingKey, enable ? HybridMenu : BuiltInMenu);
             if (enable)
             {
-                _request = Client.AddAndRemove(new[] { PluginUrl, $"file:../{AdapterPath}" }, null);
+                _request = Client.Add(PluginUrl);
             }
             else
             {
                 // 卸载后无法再调用插件 API，先关闭其构建回调。请求失败时恢复原值。
                 if (AppConfig.HybridClrEnabled)
                 {
-                    var tools = HybridBuilderWindow.GetBuildTools();
+                    var tools = AppBuilderWindow.GetBuildTools();
                     SessionState.SetBool(RestoreEnabledKey, tools.Enabled);
                     tools.Enabled = false;
                 }
-                _request = Client.AddAndRemove(null, installed);
+                _request = Client.Remove(PluginName);
             }
 
             Debug.Log("正在切换代码运行模式，请等待 Unity 完成包解析和脚本重载。");
@@ -140,18 +132,17 @@ internal sealed class CodeModeSwitcher
         }
         catch (Exception ex)
         {
-            Debug.LogError($"代码模式切换未完成，请核对 Packages 中的插件和适配包后重试。{ex.Message}");
+            Debug.LogError($"代码模式切换未完成，请核对 HybridCLR 插件及脚本编译结果后重试。{ex.Message}");
             if (restoreEnabled && AppConfig.HybridClrEnabled)
-                HybridBuilderWindow.GetBuildTools().Enabled = true;
+                AppBuilderWindow.GetBuildTools().Enabled = true;
         }
     }
 
     private static void VerifyMode(bool enable)
     {
         var plugin = PackageInfo.FindForPackageName(PluginName);
-        var adapter = PackageInfo.FindForPackageName(AdapterName);
-        if (AppConfig.HybridClrEnabled != enable || (plugin != null) != enable || (adapter != null) != enable)
-            throw new InvalidOperationException("安装的包与编译模式不一致。");
+        if (AppConfig.HybridClrEnabled != enable || (plugin != null) != enable)
+            throw new InvalidOperationException("HybridCLR 插件安装状态与编译模式不一致。");
 
         if (!enable)
         {
@@ -164,12 +155,11 @@ internal sealed class CodeModeSwitcher
             return;
         }
 
-        // 防止同名包或旧工作区的外部路径被当成本工程验证过的组合。
-        if (plugin.git?.hash != PluginCommit ||
-            !string.Equals(Path.GetFullPath(adapter.resolvedPath), Path.GetFullPath(AdapterPath), StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException($"请核对插件提交 {PluginCommit} 和项目适配包路径 {AdapterPath}。");
+        // 手动安装的同名插件也会触发条件编译，启用构建前核对实际版本。
+        if (plugin.git?.hash != PluginCommit)
+            throw new InvalidOperationException($"请核对 HybridCLR 插件提交 {PluginCommit}。");
 
-        var tools = HybridBuilderWindow.GetBuildTools();
+        var tools = AppBuilderWindow.GetBuildTools();
         if (!tools.IsHotUpdateConfigured)
             throw new InvalidOperationException("请在 HybridCLR Settings 中配置 HotUpdate 热更新程序集。");
 

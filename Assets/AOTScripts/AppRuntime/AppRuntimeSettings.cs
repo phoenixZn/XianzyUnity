@@ -5,8 +5,9 @@ using UnityEngine;
 using UnityEngine.Serialization;
 using YooAsset;
 
-[CreateAssetMenu(fileName = "HybridRuntimeSettings", menuName = "Scriptable Objects/HybridRuntimeSettings")]
-public class HybridRuntimeSettings : ScriptableObject
+/// <summary>提供启动器加载资源包所需的服务器地址、发行版本和包版本。</summary>
+[CreateAssetMenu(fileName = "AppRuntimeSettings", menuName = "Scriptable Objects/AppRuntimeSettings")]
+public class AppRuntimeSettings : ScriptableObject
 {
     
     /// <summary>

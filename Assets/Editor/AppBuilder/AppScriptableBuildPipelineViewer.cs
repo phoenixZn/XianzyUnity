@@ -11,10 +11,10 @@ using UnityEngine.UIElements;
 namespace YooAsset.Editor
 {
     /// <summary>组织热更新构建流程，通过可选工具执行与插件相关的步骤。</summary>
-    internal class HybridScriptableBuildPipelineViewer : HybridBuildPipeViewerBase
+    internal class AppScriptableBuildPipelineViewer : AppBuildPipeViewerBase
     {
         //////////////////////////////////////////////////////////////////////////
-        /// HybridBuildPipeViewerBase:override
+        /// AppBuildPipeViewerBase:override
 
         /// <summary>
         /// 执行构建
@@ -35,14 +35,14 @@ namespace YooAsset.Editor
                 return;
             }
 
-            if (_hybridBuilderSettings.hybridBuildOption == HybridBuildOption.None)
+            if (_appBuildSettings.appBuildOption == AppBuildOption.None)
             {
                 return;
             }
 
-            switch (_hybridBuilderSettings.hybridBuildOption)
+            switch (_appBuildSettings.appBuildOption)
             {
-                case HybridBuildOption.BuildScript:
+                case AppBuildOption.BuildScript:
                     if (!_buildTools.CheckAccessMissingMetadata())
                     {
                         Debug.unityLogger.LogError("BuildPiepeline", $"热更新代码引用了被裁切的类,应执行Build Application流程");
@@ -60,7 +60,7 @@ namespace YooAsset.Editor
                     }
 
                     break;
-                case HybridBuildOption.BuildApplication:
+                case AppBuildOption.BuildApplication:
                     if (CheckScriptPathExsist())
                     {
                         Debug.unityLogger.Log($"CheckScriptPathExsist Success");
@@ -71,14 +71,14 @@ namespace YooAsset.Editor
                         return;
                     }
 
-                    if (_hybridBuilderSettings.AssetPackages == null || _hybridBuilderSettings.AssetPackages.Count == 0)
+                    if (_appBuildSettings.AssetPackages == null || _appBuildSettings.AssetPackages.Count == 0)
                     {
-                        Debug.unityLogger.LogError("BuildPiepeline", $"_hybridBuilderSettings.AssetPackages ==Null or empty");
+                        Debug.unityLogger.LogError("BuildPiepeline", $"_appBuildSettings.AssetPackages ==Null or empty");
                         return;
                     }
 
                     break;
-                case HybridBuildOption.BuildAll:
+                case AppBuildOption.BuildAll:
                     if (!_buildTools.CheckAccessMissingMetadata())
                     {
                         Debug.unityLogger.LogError("BuildPiepeline", $"热更新代码引用了被裁切的类,应执行Build Application流程");
@@ -95,17 +95,17 @@ namespace YooAsset.Editor
                         return;
                     }
                     
-                    if (_hybridBuilderSettings.AssetPackages == null || _hybridBuilderSettings.AssetPackages.Count == 0)
+                    if (_appBuildSettings.AssetPackages == null || _appBuildSettings.AssetPackages.Count == 0)
                     {
-                        Debug.unityLogger.LogError("BuildPiepeline", $"_hybridBuilderSettings.AssetPackages ==Null or empty");
+                        Debug.unityLogger.LogError("BuildPiepeline", $"_appBuildSettings.AssetPackages ==Null or empty");
                         return;
                     }
 
                     break;
-                case HybridBuildOption.BuildAsset:
-                    if (_hybridBuilderSettings.AssetPackages == null || _hybridBuilderSettings.AssetPackages.Count == 0)
+                case AppBuildOption.BuildAsset:
+                    if (_appBuildSettings.AssetPackages == null || _appBuildSettings.AssetPackages.Count == 0)
                     {
-                        Debug.unityLogger.LogError("BuildPiepeline", $"_hybridBuilderSettings.AssetPackages ==Null or empty");
+                        Debug.unityLogger.LogError("BuildPiepeline", $"_appBuildSettings.AssetPackages ==Null or empty");
                         return;
                     }
                     break;
@@ -119,7 +119,7 @@ namespace YooAsset.Editor
         /// This:
 
         // 构建窗口当前选中的打包设置。
-        private readonly HybridBuilderSettings _hybridBuilderSettings;
+        private readonly AppBuildSettings _appBuildSettings;
 
         // 与本次窗口视图绑定，程序集重载后由窗口重新选择实现。
         private readonly IHybridBuildTools _buildTools;
@@ -128,11 +128,11 @@ namespace YooAsset.Editor
         private Dictionary<string,string> RuntimePackages;
 
         /// <summary>将当前目标和构建设置绑定到窗口选定的热更新工具。</summary>
-        public HybridScriptableBuildPipelineViewer(BuildTarget buildTarget,
-            HybridBuilderSettings hybridBuilderSettings, VisualElement parent, IHybridBuildTools buildTools)
-            : base(EBuildPipeline.ScriptableBuildPipeline, buildTarget, hybridBuilderSettings, parent)
+        public AppScriptableBuildPipelineViewer(BuildTarget buildTarget,
+            AppBuildSettings appBuildSettings, VisualElement parent, IHybridBuildTools buildTools)
+            : base(EBuildPipeline.ScriptableBuildPipeline, buildTarget, appBuildSettings, parent)
         {
-            _hybridBuilderSettings = hybridBuilderSettings;
+            _appBuildSettings = appBuildSettings;
             _buildTools = buildTools;
             RuntimePackages=new Dictionary<string, string>();
         }
@@ -144,8 +144,8 @@ namespace YooAsset.Editor
             switch (activeBuildTarget)
             {
                 case BuildTarget.Android:
-                    return _buildTools.BuildAPK(_hybridBuilderSettings.GetBuildOutputPath(),
-                        _hybridBuilderSettings.GetCurrentVersion(true));
+                    return _buildTools.BuildAPK(_appBuildSettings.GetBuildOutputPath(),
+                        _appBuildSettings.GetCurrentVersion(true));
             }
 
             return false;
@@ -156,7 +156,7 @@ namespace YooAsset.Editor
         /// </summary>
         bool CheckScriptPathExsist()
         {
-            if (string.IsNullOrEmpty(_hybridBuilderSettings.ScriptPackageName))
+            if (string.IsNullOrEmpty(_appBuildSettings.ScriptPackageName))
             {
                 Debug.unityLogger.LogError("CheckScriptPathExsist", $"ScriptPackageName == Null ");
                 return false;
@@ -165,11 +165,11 @@ namespace YooAsset.Editor
             bool hasPatchedAOTDLLPath = false;
             bool hasHotUpdateDllPath = false;
 
-            var patchedAOTDLLPathGUID = AssetDatabase.AssetPathToGUID(_hybridBuilderSettings.PatchedAOTDLLCollectPath);
-            var hotUpdateDLLPathGUID = AssetDatabase.AssetPathToGUID(_hybridBuilderSettings.HotUpdateDLLCollectPath);
+            var patchedAOTDLLPathGUID = AssetDatabase.AssetPathToGUID(_appBuildSettings.PatchedAOTDLLCollectPath);
+            var hotUpdateDLLPathGUID = AssetDatabase.AssetPathToGUID(_appBuildSettings.HotUpdateDLLCollectPath);
 
             var buildPackage =
-                AssetBundleCollectorSettingData.Setting.GetPackage(_hybridBuilderSettings.ScriptPackageName);
+                AssetBundleCollectorSettingData.Setting.GetPackage(_appBuildSettings.ScriptPackageName);
             foreach (var group in buildPackage.Groups)
             {
                 foreach (var collector in group.Collectors)
@@ -197,10 +197,10 @@ namespace YooAsset.Editor
         /// <param name="packages"></param>
         void StartBuild()
         {
-            switch (_hybridBuilderSettings.hybridBuildOption)
+            switch (_appBuildSettings.appBuildOption)
             {
-                case HybridBuildOption.BuildAll:
-                    foreach (var assetPackage in _hybridBuilderSettings.AssetPackages)
+                case AppBuildOption.BuildAll:
+                    foreach (var assetPackage in _appBuildSettings.AssetPackages)
                     {
                         if (!BuildScriptPackage())
                         {
@@ -216,7 +216,7 @@ namespace YooAsset.Editor
                     }
 
                     break;
-                case HybridBuildOption.BuildApplication:
+                case AppBuildOption.BuildApplication:
                     if (!BuildApplication())
                     {
                         return;
@@ -227,7 +227,7 @@ namespace YooAsset.Editor
                         return;
                     }
 
-                    foreach (var assetPackage in _hybridBuilderSettings.AssetPackages)
+                    foreach (var assetPackage in _appBuildSettings.AssetPackages)
                     {
                         if (!BuildAsset(assetPackage))
                         {
@@ -236,8 +236,8 @@ namespace YooAsset.Editor
                     }
 
                     break;
-                case HybridBuildOption.BuildAsset:
-                    foreach (var assetPackage in _hybridBuilderSettings.AssetPackages)
+                case AppBuildOption.BuildAsset:
+                    foreach (var assetPackage in _appBuildSettings.AssetPackages)
                     {
                         if (!BuildAsset(assetPackage))
                         {
@@ -246,7 +246,7 @@ namespace YooAsset.Editor
                     }
 
                     break;
-                case HybridBuildOption.BuildScript:
+                case AppBuildOption.BuildScript:
                     if (!BuildScriptPackage())
                     {
                         return;
@@ -273,93 +273,93 @@ namespace YooAsset.Editor
         }
         void BuildFinish()
         {
-            if (string.IsNullOrEmpty(_hybridBuilderSettings.RuntimeSettings.Packages))
+            if (string.IsNullOrEmpty(_appBuildSettings.RuntimeSettings.Packages))
             {
                 RuntimePackages = new Dictionary<string, string>();
             }
             else
             {
-                RuntimePackages = JsonConvert.DeserializeObject<Dictionary<string,string>>(_hybridBuilderSettings.RuntimeSettings.Packages);
+                RuntimePackages = JsonConvert.DeserializeObject<Dictionary<string,string>>(_appBuildSettings.RuntimeSettings.Packages);
 
             }
-            switch (_hybridBuilderSettings.hybridBuildOption)
+            switch (_appBuildSettings.appBuildOption)
             {
-                case HybridBuildOption.BuildAsset:
-                    foreach (var assetPackage in _hybridBuilderSettings.AssetPackages)
+                case AppBuildOption.BuildAsset:
+                    foreach (var assetPackage in _appBuildSettings.AssetPackages)
                     {
-                        UpdatePackageVersion(assetPackage, _hybridBuilderSettings.AssetBuildVersion);
+                        UpdatePackageVersion(assetPackage, _appBuildSettings.AssetBuildVersion);
                     }
 
-                    _hybridBuilderSettings.AssetBuildVersion++;
+                    _appBuildSettings.AssetBuildVersion++;
                     break;
-                case HybridBuildOption.BuildScript:
+                case AppBuildOption.BuildScript:
 
-                    UpdatePackageVersion(_hybridBuilderSettings.ScriptPackageName,_hybridBuilderSettings.ScriptBuildVersion);
+                    UpdatePackageVersion(_appBuildSettings.ScriptPackageName,_appBuildSettings.ScriptBuildVersion);
 
-                    _hybridBuilderSettings.ScriptBuildVersion++;
+                    _appBuildSettings.ScriptBuildVersion++;
                     break;
-                case HybridBuildOption.BuildAll:
-                    UpdatePackageVersion(_hybridBuilderSettings.ScriptPackageName,_hybridBuilderSettings.ScriptBuildVersion);
-                    _hybridBuilderSettings.ScriptBuildVersion++;
+                case AppBuildOption.BuildAll:
+                    UpdatePackageVersion(_appBuildSettings.ScriptPackageName,_appBuildSettings.ScriptBuildVersion);
+                    _appBuildSettings.ScriptBuildVersion++;
                     
-                    foreach (var assetPackage in _hybridBuilderSettings.AssetPackages)
+                    foreach (var assetPackage in _appBuildSettings.AssetPackages)
                     {
-                        UpdatePackageVersion(assetPackage, _hybridBuilderSettings.AssetBuildVersion);
+                        UpdatePackageVersion(assetPackage, _appBuildSettings.AssetBuildVersion);
                     }
 
-                    _hybridBuilderSettings.AssetBuildVersion++;
+                    _appBuildSettings.AssetBuildVersion++;
                     break;
-                case HybridBuildOption.BuildApplication:
+                case AppBuildOption.BuildApplication:
                     //为了保证一次打包所有的包Release版本一致，应该在打完所有包之后增加Release版本
-                    _hybridBuilderSettings.RuntimeSettings.ReleaseBuildVersion =
-                        _hybridBuilderSettings.ReleaseBuildVersion;
-                    _hybridBuilderSettings.ReleaseBuildVersion++;
+                    _appBuildSettings.RuntimeSettings.ReleaseBuildVersion =
+                        _appBuildSettings.ReleaseBuildVersion;
+                    _appBuildSettings.ReleaseBuildVersion++;
                     
-                    UpdatePackageVersion(_hybridBuilderSettings.ScriptPackageName,_hybridBuilderSettings.ScriptBuildVersion);
-                    _hybridBuilderSettings.ScriptBuildVersion++;
+                    UpdatePackageVersion(_appBuildSettings.ScriptPackageName,_appBuildSettings.ScriptBuildVersion);
+                    _appBuildSettings.ScriptBuildVersion++;
                     
-                    foreach (var assetPackage in _hybridBuilderSettings.AssetPackages)
+                    foreach (var assetPackage in _appBuildSettings.AssetPackages)
                     {
-                        UpdatePackageVersion(assetPackage, _hybridBuilderSettings.AssetBuildVersion);
+                        UpdatePackageVersion(assetPackage, _appBuildSettings.AssetBuildVersion);
                     }
 
-                    _hybridBuilderSettings.AssetBuildVersion++;
+                    _appBuildSettings.AssetBuildVersion++;
                     break;
             }
 
             var json =JsonConvert.SerializeObject(RuntimePackages);
-            _hybridBuilderSettings.RuntimeSettings.Packages = json;
+            _appBuildSettings.RuntimeSettings.Packages = json;
             
-            json = JsonConvert.SerializeObject(_hybridBuilderSettings.RuntimeSettings);
-            File.WriteAllText(Path.Combine(_hybridBuilderSettings.buildOutputPath, "RuntimeSettings.json"), json);
+            json = JsonConvert.SerializeObject(_appBuildSettings.RuntimeSettings);
+            File.WriteAllText(Path.Combine(_appBuildSettings.buildOutputPath, "RuntimeSettings.json"), json);
 
-            EditorUtility.SetDirty(_hybridBuilderSettings.RuntimeSettings);
-            EditorUtility.RevealInFinder(_hybridBuilderSettings.GetBuildOutputPath());
+            EditorUtility.SetDirty(_appBuildSettings.RuntimeSettings);
+            EditorUtility.RevealInFinder(_appBuildSettings.GetBuildOutputPath());
         }
 
         bool BuildScriptPackage()
         {
             HybridScriptableBuildParameters buildParameters = new HybridScriptableBuildParameters();
-            buildParameters.PatchedAOTDLLCollectPath = _hybridBuilderSettings.PatchedAOTDLLCollectPath;
-            buildParameters.HotUpdateDLLCollectPath = _hybridBuilderSettings.HotUpdateDLLCollectPath;
-            buildParameters.BuildOutputRoot = _hybridBuilderSettings.GetBuildOutputPath();
+            buildParameters.PatchedAOTDLLCollectPath = _appBuildSettings.PatchedAOTDLLCollectPath;
+            buildParameters.HotUpdateDLLCollectPath = _appBuildSettings.HotUpdateDLLCollectPath;
+            buildParameters.BuildOutputRoot = _appBuildSettings.GetBuildOutputPath();
 
             //打包后的拷贝目录,有需求可以自行更改,建议不要设置StreamingAsset，会随包打出
             buildParameters.BuildinFileRoot = AssetBundleBuilderHelper.GetStreamingAssetsRoot();
             buildParameters.BuildTarget = BuildTarget;
-            buildParameters.PackageName = _hybridBuilderSettings.ScriptPackageName;
+            buildParameters.PackageName = _appBuildSettings.ScriptPackageName;
             buildParameters.BuildBundleType = (int) EBuildBundleType.RawBundle;
             buildParameters.BuildPipeline = nameof(EBuildPipeline.RawFileBuildPipeline);
-            buildParameters.PackageVersion = _hybridBuilderSettings.ScriptBuildVersion.ToString();
+            buildParameters.PackageVersion = _appBuildSettings.ScriptBuildVersion.ToString();
 
             buildParameters.EnableSharePackRule = true;
             buildParameters.VerifyBuildingResult = true;
-            buildParameters.FileNameStyle = _hybridBuilderSettings.assetFileNameStyle;
-            buildParameters.BuildinFileCopyOption = _hybridBuilderSettings.assetBuildinFileCopyOption;
-            buildParameters.BuildinFileCopyParams = _hybridBuilderSettings.assetBuildinFileCopyParams;
-            buildParameters.CompressOption = _hybridBuilderSettings.assetCompressOption;
-            buildParameters.ClearBuildCacheFiles = _hybridBuilderSettings.isClearBuildCache;
-            buildParameters.UseAssetDependencyDB = _hybridBuilderSettings.isUseAssetDependDB;
+            buildParameters.FileNameStyle = _appBuildSettings.assetFileNameStyle;
+            buildParameters.BuildinFileCopyOption = _appBuildSettings.assetBuildinFileCopyOption;
+            buildParameters.BuildinFileCopyParams = _appBuildSettings.assetBuildinFileCopyParams;
+            buildParameters.CompressOption = _appBuildSettings.assetCompressOption;
+            buildParameters.ClearBuildCacheFiles = _appBuildSettings.isClearBuildCache;
+            buildParameters.UseAssetDependencyDB = _appBuildSettings.isUseAssetDependDB;
             buildParameters.EncryptionServices = CreateEncryptionInstance();
 
             return _buildTools.BuildScriptPackage(buildParameters);
@@ -368,23 +368,23 @@ namespace YooAsset.Editor
         bool BuildAsset(string packageName)
         {
             ScriptableBuildParameters buildParameters = new ScriptableBuildParameters();
-            buildParameters.BuildOutputRoot = _hybridBuilderSettings.GetBuildOutputPath();
+            buildParameters.BuildOutputRoot = _appBuildSettings.GetBuildOutputPath();
             
             buildParameters.BuildinFileRoot = AssetBundleBuilderHelper.GetStreamingAssetsRoot();
             buildParameters.BuildPipeline = BuildPipeline.ToString();
             buildParameters.BuildBundleType = (int) EBuildBundleType.AssetBundle;
             buildParameters.BuildTarget = BuildTarget;
             buildParameters.PackageName = packageName;
-            buildParameters.PackageVersion = _hybridBuilderSettings.AssetBuildVersion.ToString();
+            buildParameters.PackageVersion = _appBuildSettings.AssetBuildVersion.ToString();
             buildParameters.EnableSharePackRule = true;
             buildParameters.VerifyBuildingResult = true;
-            buildParameters.FileNameStyle = _hybridBuilderSettings.assetFileNameStyle;
-            buildParameters.BuildinFileCopyOption = _hybridBuilderSettings.assetBuildinFileCopyOption;
-            buildParameters.BuildinFileCopyParams = _hybridBuilderSettings.assetBuildinFileCopyParams;
-            buildParameters.CompressOption = _hybridBuilderSettings.assetCompressOption;
-            buildParameters.CompressOption = _hybridBuilderSettings.assetCompressOption;
-            buildParameters.ClearBuildCacheFiles = _hybridBuilderSettings.isClearBuildCache;
-            buildParameters.UseAssetDependencyDB = _hybridBuilderSettings.isUseAssetDependDB;
+            buildParameters.FileNameStyle = _appBuildSettings.assetFileNameStyle;
+            buildParameters.BuildinFileCopyOption = _appBuildSettings.assetBuildinFileCopyOption;
+            buildParameters.BuildinFileCopyParams = _appBuildSettings.assetBuildinFileCopyParams;
+            buildParameters.CompressOption = _appBuildSettings.assetCompressOption;
+            buildParameters.CompressOption = _appBuildSettings.assetCompressOption;
+            buildParameters.ClearBuildCacheFiles = _appBuildSettings.isClearBuildCache;
+            buildParameters.UseAssetDependencyDB = _appBuildSettings.isUseAssetDependDB;
             buildParameters.EncryptionServices = CreateEncryptionInstance();
 
             ScriptableBuildPipeline pipeline = new ScriptableBuildPipeline();

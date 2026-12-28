@@ -13,13 +13,13 @@ public class HybridScriptableBuildParameters : BuildParameters
         
         /// <summary>
         /// 热更新DLL打包路径
-        /// 应在HybridSetting和YooAssetCollector中同时存在
+        /// 应在 AppBuildSettings 和 YooAssetCollector 中同时存在
         /// </summary>
         public string HotUpdateDLLCollectPath;
 
         /// <summary>
         /// AOTDLL打包路径
-        /// 应在HybridSetting和YooAssetCollector中同时存在
+        /// 应在 AppBuildSettings 和 YooAssetCollector 中同时存在
         /// </summary>
         public string PatchedAOTDLLCollectPath;
         

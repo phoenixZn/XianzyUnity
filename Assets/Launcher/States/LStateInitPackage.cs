@@ -11,7 +11,7 @@ namespace Launcher
     /// </summary>
     public class LStateInitPackage : LauncherState
     {
-        private HybridRuntimeSettings _runtimeSettings;
+        private AppRuntimeSettings _runtimeSettings;
         private string _packageName;
         private bool _isCompleted = false;
         private string _nextStateID = null;
@@ -50,7 +50,7 @@ namespace Launcher
         {
             var playMode = (EPlayMode)_contextRef.GetBlackboardValue(LSVKey.LSV_PlayMode);
             _packageName = (string)_contextRef.GetBlackboardValue(LSVKey.LSV_PackageName);
-            _runtimeSettings = (HybridRuntimeSettings)_contextRef.GetBlackboardValue(LSVKey.LSV_HybridRuntimeSettings);
+            _runtimeSettings = (AppRuntimeSettings)_contextRef.GetBlackboardValue(LSVKey.LSV_AppRuntimeSettings);
 
             // 创建资源包裹类
             var package = YooAssets.TryGetPackage(_packageName);

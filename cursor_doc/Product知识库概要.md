@@ -144,9 +144,9 @@
 
 ## HotAssets
 
-资源根为 `Assets/HotAssets/`（[AppConfig.HotAssetFolderName](../Assets/AOTScripts/AppConfig.cs)）。收集范围见 [AssetBundleCollectorSetting](../Assets/AssetBundleCollectorSetting.asset)。
+资源根为 `Assets/HotAssets/`（[AppConfig.HotAssetFolderName](../Assets/AOTScripts/AppRuntime/AppConfig.cs)）。收集范围见 [AssetBundleCollectorSetting](../Assets/AssetBundleCollectorSetting.asset)。
 
-普通模式和启用 HybridCLR 后都需要 `PackMainScript` 的配置、文本与音频数据。[XeaseHybridDllGroup](../Assets/Editor/HybridEditor/XeaseHybridDllGroup.cs#L12) 只控制两个 DLL 分组。普通模式、Editor Play 及准备进入 Play 时均跳过它们。使用远端资源时，下载内容仍取决于已发布的清单。
+普通模式和启用 HybridCLR 后都需要 `PackMainScript` 的配置、文本与音频数据。[XeaseHybridDllGroup](../Assets/Editor/AppBuilder/HybridCLR/XeaseHybridDllGroup.cs#L12) 只控制两个 DLL 分组。普通模式、Editor Play 及准备进入 Play 时均跳过它们。使用远端资源时，下载内容仍取决于已发布的清单。
 
 | 资源包 | 路径与内容 |
 |---|---|
@@ -161,4 +161,4 @@
 
 ## 相关文档
 
-[框架知识库概要](框架知识库概要.md) 查底层接口与生命周期 · [项目说明第 3 层](项目说明文档.md#第三层开机到能玩) 查启动与状态转换 · [PureGameEnv 构建说明](PureGameEnv-构建说明.md) 查终端登录和开战条件 · [Luban 配表管线](Luban配表管线说明.md) 查改表流程 · [HybridTool 使用说明](HybridTool%20使用说明.md) 查构建模式。
+[框架知识库概要](框架知识库概要.md) 查底层接口与生命周期 · [项目说明第 3 层](项目说明文档.md#第三层开机到能玩) 查启动与状态转换 · [PureGameEnv 构建说明](PureGameEnv-构建说明.md) 查终端登录和开战条件 · [Luban 配表管线](Luban配表管线说明.md) 查改表流程 · [XTools 构建与热更新指南](HybridTool%20使用说明.md) 查构建模式。

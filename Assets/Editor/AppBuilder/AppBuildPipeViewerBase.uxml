@@ -20,7 +20,7 @@
         </ui:VisualElement>
         <ui:Toggle label="Clear Build Cache" name="ClearBuildCache" />
         <ui:Toggle label="Use Asset Depend DB" name="UseAssetDependency" />
-        <ui:Label tabindex="-1" text="More than 2 packages are required to execute HybridBuild !" parse-escape-sequences="true" display-tooltip-when-elided="true" name="PackageErrorLabel" style="flex-wrap: nowrap; align-items: auto; align-self: center; color: rgb(255, 0, 0);" />
+        <ui:Label tabindex="-1" text="More than 2 packages are required to execute App Builder !" parse-escape-sequences="true" display-tooltip-when-elided="true" name="PackageErrorLabel" style="flex-wrap: nowrap; align-items: auto; align-self: center; color: rgb(255, 0, 0);" />
         <ui:VisualElement name="AssetBundlePackageContainer" style="flex-grow: 1;" />
         <ui:VisualElement name="EncryptionContainer" style="height: 24px;" />
         <uie:EnumField label="Compression" value="Center" name="Compression" />
@@ -28,7 +28,7 @@
         <uie:EnumField label="Copy Buildin File Option" value="Center" name="CopyBuildinFileOption" />
         <ui:TextField picking-mode="Ignore" label="Copy Buildin File Param" name="CopyBuildinFileParam" />
         <ui:Toggle label="BuildHotUpdateScript" name="BuildHotUpdateScriptToggle" style="flex-wrap: wrap; align-items: stretch; display: none;" />
-        <uie:EnumField label="Hybrid Build Option" value="Center" name="HybridBuildOption" style="flex-shrink: 0; flex-grow: 0; flex-wrap: nowrap;" />
+        <uie:EnumField label="App Build Option" value="Center" name="AppBuildOption" style="flex-shrink: 0; flex-grow: 0; flex-wrap: nowrap;" />
         <uie:ObjectField label="Patched AOT DLL Folder" name="PatchedAOTDLLFolder" type="UnityEditor.DefaultAsset, UnityEditor.CoreModule" />
         <uie:ObjectField label="Hot Update DLL Folder" name="HotUpdateDLLFolder" type="UnityEditor.DefaultAsset, UnityEditor.CoreModule" />
         <ui:VisualElement name="ExtensionContainer" />

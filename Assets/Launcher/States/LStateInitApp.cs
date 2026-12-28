@@ -42,10 +42,10 @@ namespace Launcher
             var playMode = (EPlayMode)_contextRef.GetBlackboardValue(LSVKey.LSV_PlayMode, EPlayMode.EditorSimulateMode);
             if (playMode == EPlayMode.HostPlayMode)
             {
-                var runtimeSettings = _contextRef.GetBlackboardValue(LSVKey.LSV_HybridRuntimeSettings);
+                var runtimeSettings = _contextRef.GetBlackboardValue(LSVKey.LSV_AppRuntimeSettings);
                 if (runtimeSettings == null)
                 {
-                    return "LS_LoadHybridRuntimeSettings";
+                    return "LS_LoadAppRuntimeSettings";
                 }
             }
             

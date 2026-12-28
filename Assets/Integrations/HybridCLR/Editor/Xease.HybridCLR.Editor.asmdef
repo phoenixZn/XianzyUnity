@@ -11,5 +11,15 @@
     "includePlatforms": [
         "Editor"
     ],
-    "autoReferenced": false
+    "autoReferenced": false,
+    "defineConstraints": [
+        "XEASE_HYBRIDCLR"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.code-philosophy.hybridclr",
+            "expression": "",
+            "define": "XEASE_HYBRIDCLR"
+        }
+    ]
 }

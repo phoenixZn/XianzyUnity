@@ -10,7 +10,8 @@ using UnityEngine.UIElements;
 
 namespace YooAsset.Editor
 {
-    internal abstract class HybridBuildPipeViewerBase
+    /// <summary>绑定 App Builder 的构建设置与管线界面。</summary>
+    internal abstract class AppBuildPipeViewerBase
     {
         private const int StyleWidth = 400;
         private const int LabelMinWidth = 180;
@@ -35,15 +36,15 @@ namespace YooAsset.Editor
 
         Foldout pakcagesFoldout;
 
-        private HybridBuilderSettings _hybridBuilderSettings;
+        private AppBuildSettings _appBuildSettings;
 
-        public HybridBuildPipeViewerBase(EBuildPipeline buildPipeline, BuildTarget buildTarget,
-            HybridBuilderSettings hybridBuildSettings,
+        public AppBuildPipeViewerBase(EBuildPipeline buildPipeline, BuildTarget buildTarget,
+            AppBuildSettings appBuildSettings,
             VisualElement parent)
         {
             BuildTarget = buildTarget;
             BuildPipeline = buildPipeline;
-            _hybridBuilderSettings = hybridBuildSettings;
+            _appBuildSettings = appBuildSettings;
 
             if (CreateView(parent))
             {
@@ -56,7 +57,7 @@ namespace YooAsset.Editor
         private bool CreateView(VisualElement parent)
         {
             // 加载布局文件
-            var visualAsset = UxmlLoader.LoadWindowUXML<HybridBuildPipeViewerBase>();
+            var visualAsset = UxmlLoader.LoadWindowUXML<AppBuildPipeViewerBase>();
             if (visualAsset == null)
                 return false;
 
@@ -67,32 +68,32 @@ namespace YooAsset.Editor
             // 输出目录
             var assetOutputPar = Root.Q("AssetOutputPar");
             _buildOutputField = assetOutputPar.Q<TextField>("BuildOutput");
-            _buildOutputField.SetValueWithoutNotify(_hybridBuilderSettings.GetBuildOutputPath());
+            _buildOutputField.SetValueWithoutNotify(_appBuildSettings.GetBuildOutputPath());
             _buildOutputField.SetEnabled(false);
 
             var buildOutputPathBrowserButton = assetOutputPar.Q<Button>("BrowseButton");
             buildOutputPathBrowserButton.clicked += () =>
             {
-                var defaultPath = _hybridBuilderSettings.GetBuildOutputPath();
+                var defaultPath = _appBuildSettings.GetBuildOutputPath();
                 BrowserFolder(defaultPath, (selectPath) =>
                 {
-                    _hybridBuilderSettings.buildOutputPath = selectPath;
-                    _buildOutputField.SetValueWithoutNotify(_hybridBuilderSettings.GetBuildOutputPath());
+                    _appBuildSettings.buildOutputPath = selectPath;
+                    _buildOutputField.SetValueWithoutNotify(_appBuildSettings.GetBuildOutputPath());
                 });
             };
 
 
             var versionPar = Root.Q("VersionPar");
             var versionToggle = versionPar.Q<Toggle>("Toggle");
-            versionToggle.SetValueWithoutNotify(_hybridBuilderSettings.isUseSelfIncrementingVersions);
+            versionToggle.SetValueWithoutNotify(_appBuildSettings.isUseSelfIncrementingVersions);
             versionToggle.RegisterValueChangedCallback(OnVersionToggleChange);
 
             // 构建版本
             _buildVersionField = versionPar.Q<TextField>("BuildVersion");
             _buildVersionField.style.width = StyleWidth;
-            if (_hybridBuilderSettings.isUseSelfIncrementingVersions)
+            if (_appBuildSettings.isUseSelfIncrementingVersions)
             {
-                _buildVersionField.SetValueWithoutNotify(_hybridBuilderSettings.GetCurrentVersion(false));
+                _buildVersionField.SetValueWithoutNotify(_appBuildSettings.GetCurrentVersion(false));
             }
             else
             {
@@ -125,16 +126,16 @@ namespace YooAsset.Editor
 
             scriptPackageOption.RegisterValueChangedCallback(evt =>
             {
-                _hybridBuilderSettings.ScriptPackageName = evt.newValue;
+                _appBuildSettings.ScriptPackageName = evt.newValue;
                 RefreshAssetPackages(packageNames);
             });
-            if (string.IsNullOrEmpty(_hybridBuilderSettings.ScriptPackageName))
+            if (string.IsNullOrEmpty(_appBuildSettings.ScriptPackageName))
             {
-                _hybridBuilderSettings.ScriptPackageName = packageNames[0];
+                _appBuildSettings.ScriptPackageName = packageNames[0];
             }
             else
             {
-                scriptPackageOption.SetValueWithoutNotify(_hybridBuilderSettings.ScriptPackageName);
+                scriptPackageOption.SetValueWithoutNotify(_appBuildSettings.ScriptPackageName);
             }
 
             assetBundlePackageContainer.Add(scriptPackageOption);
@@ -154,7 +155,7 @@ namespace YooAsset.Editor
                 var encryptionClassTypes = EditorTools.GetAssignableTypes(typeof(IEncryptionServices));
                 if (encryptionClassTypes.Count > 0)
                 {
-                    var encyptionClassName = _hybridBuilderSettings.assetEncyptionClassName;
+                    var encyptionClassName = _appBuildSettings.assetEncyptionClassName;
                     int defaultIndex = encryptionClassTypes.FindIndex(x => x.FullName.Equals(encyptionClassName));
                     if (defaultIndex < 0)
                         defaultIndex = 0;
@@ -163,7 +164,7 @@ namespace YooAsset.Editor
                     _encryptionField.style.width = StyleWidth;
                     _encryptionField.RegisterValueChangedCallback(evt =>
                     {
-                        _hybridBuilderSettings.assetEncyptionClassName = _encryptionField.value.FullName;
+                        _appBuildSettings.assetEncyptionClassName = _encryptionField.value.FullName;
                     });
                     encryptionContainer.Add(_encryptionField);
                 }
@@ -177,54 +178,54 @@ namespace YooAsset.Editor
             }
 
             // 压缩方式选项
-            var compressOption = _hybridBuilderSettings.assetCompressOption;
+            var compressOption = _appBuildSettings.assetCompressOption;
             _compressionField = Root.Q<EnumField>("Compression");
             _compressionField.Init(compressOption);
             _compressionField.SetValueWithoutNotify(compressOption);
             _compressionField.style.width = StyleWidth;
             _compressionField.RegisterValueChangedCallback(evt =>
             {
-                _hybridBuilderSettings.assetCompressOption = (ECompressOption) _compressionField.value;
+                _appBuildSettings.assetCompressOption = (ECompressOption) _compressionField.value;
             });
 
             // 输出文件名称样式
-            var fileNameStyle = _hybridBuilderSettings.assetFileNameStyle;
+            var fileNameStyle = _appBuildSettings.assetFileNameStyle;
             _outputNameStyleField = Root.Q<EnumField>("FileNameStyle");
             _outputNameStyleField.Init(fileNameStyle);
             _outputNameStyleField.SetValueWithoutNotify(fileNameStyle);
             _outputNameStyleField.style.width = StyleWidth;
             _outputNameStyleField.RegisterValueChangedCallback(evt =>
             {
-                _hybridBuilderSettings.assetFileNameStyle = (EFileNameStyle) _outputNameStyleField.value;
+                _appBuildSettings.assetFileNameStyle = (EFileNameStyle) _outputNameStyleField.value;
             });
 
             // 首包文件拷贝选项
-            var buildinFileCopyOption = _hybridBuilderSettings.assetBuildinFileCopyOption;
+            var buildinFileCopyOption = _appBuildSettings.assetBuildinFileCopyOption;
             _copyBuildinFileOptionField = Root.Q<EnumField>("CopyBuildinFileOption");
             _copyBuildinFileOptionField.Init(buildinFileCopyOption);
             _copyBuildinFileOptionField.SetValueWithoutNotify(buildinFileCopyOption);
             _copyBuildinFileOptionField.style.width = StyleWidth;
             _copyBuildinFileOptionField.RegisterValueChangedCallback(evt =>
             {
-                _hybridBuilderSettings.assetBuildinFileCopyOption =
+                _appBuildSettings.assetBuildinFileCopyOption =
                     (EBuildinFileCopyOption) _copyBuildinFileOptionField.value;
                 RefreshBuildinFileCopyOptionView();
             });
 
             // 首包文件拷贝参数
-            var buildinFileCopyParams = _hybridBuilderSettings.assetBuildinFileCopyParams;
+            var buildinFileCopyParams = _appBuildSettings.assetBuildinFileCopyParams;
             _copyBuildinFileTagsField = Root.Q<TextField>("CopyBuildinFileParam");
             _copyBuildinFileTagsField.SetValueWithoutNotify(buildinFileCopyParams);
             _copyBuildinFileTagsField.RegisterValueChangedCallback(evt =>
             {
-                _hybridBuilderSettings.assetBuildinFileCopyParams = _copyBuildinFileTagsField.value;
+                _appBuildSettings.assetBuildinFileCopyParams = _copyBuildinFileTagsField.value;
             });
 
 
             //补充元数据AOTDLL拷贝路径
-            _patchedAOTDLLFolderField = Root.Q<ObjectField>(nameof(_hybridBuilderSettings.PatchedAOTDLLFolder));
+            _patchedAOTDLLFolderField = Root.Q<ObjectField>(nameof(_appBuildSettings.PatchedAOTDLLFolder));
             _patchedAOTDLLFolderField.objectType = typeof(DefaultAsset);
-            _patchedAOTDLLFolderField.SetValueWithoutNotify(_hybridBuilderSettings.PatchedAOTDLLFolder);
+            _patchedAOTDLLFolderField.SetValueWithoutNotify(_appBuildSettings.PatchedAOTDLLFolder);
             _patchedAOTDLLFolderField.RegisterValueChangedCallback((evt) =>
             {
                 var assetPath = AssetDatabase.GetAssetPath(evt.newValue);
@@ -234,14 +235,14 @@ namespace YooAsset.Editor
                     _patchedAOTDLLFolderField.SetValueWithoutNotify(evt.previousValue);
                 }
 
-                _hybridBuilderSettings.PatchedAOTDLLFolder = evt.newValue as DefaultAsset;
+                _appBuildSettings.PatchedAOTDLLFolder = evt.newValue as DefaultAsset;
             });
 
 
             //热更新文件夹拷贝路径
-            _hotUpdateDLLFolderField = Root.Q<ObjectField>(nameof(_hybridBuilderSettings.HotUpdateDLLFolder));
+            _hotUpdateDLLFolderField = Root.Q<ObjectField>(nameof(_appBuildSettings.HotUpdateDLLFolder));
             _hotUpdateDLLFolderField.objectType = typeof(DefaultAsset);
-            _hotUpdateDLLFolderField.SetValueWithoutNotify(_hybridBuilderSettings.HotUpdateDLLFolder);
+            _hotUpdateDLLFolderField.SetValueWithoutNotify(_appBuildSettings.HotUpdateDLLFolder);
             _hotUpdateDLLFolderField.RegisterValueChangedCallback((evt) =>
             {
                 var assetPath = AssetDatabase.GetAssetPath(evt.newValue);
@@ -252,36 +253,36 @@ namespace YooAsset.Editor
                     return;
                 }
 
-                _hybridBuilderSettings.HotUpdateDLLFolder = evt.newValue as DefaultAsset;
+                _appBuildSettings.HotUpdateDLLFolder = evt.newValue as DefaultAsset;
             });
 
 
             // 清理构建缓存
-            bool clearBuildCache = _hybridBuilderSettings.isClearBuildCache;
+            bool clearBuildCache = _appBuildSettings.isClearBuildCache;
             _clearBuildCacheToggle = Root.Q<Toggle>("ClearBuildCache");
             _clearBuildCacheToggle.SetValueWithoutNotify(clearBuildCache);
             _clearBuildCacheToggle.RegisterValueChangedCallback(evt =>
             {
-                _hybridBuilderSettings.isClearBuildCache = evt.newValue;
+                _appBuildSettings.isClearBuildCache = evt.newValue;
             });
 
             // 使用资源依赖数据库
-            bool useAssetDependencyDB = _hybridBuilderSettings.isUseAssetDependDB;
+            bool useAssetDependencyDB = _appBuildSettings.isUseAssetDependDB;
             _useAssetDependencyDBToggle = Root.Q<Toggle>("UseAssetDependency");
             _useAssetDependencyDBToggle.SetValueWithoutNotify(useAssetDependencyDB);
             _useAssetDependencyDBToggle.RegisterValueChangedCallback(evt =>
             {
-                _hybridBuilderSettings.isUseAssetDependDB = evt.newValue;
+                _appBuildSettings.isUseAssetDependDB = evt.newValue;
             });
 
-            //热更新脚本混合构建选项
-            var hybridBuildOption = Root.Q<EnumField>("HybridBuildOption");
-            hybridBuildOption.Init(_hybridBuilderSettings.hybridBuildOption);
-            hybridBuildOption.SetValueWithoutNotify(_hybridBuilderSettings.hybridBuildOption);
-            hybridBuildOption.style.width = StyleWidth;
-            hybridBuildOption.RegisterValueChangedCallback(evt =>
+            // 应用构建选项
+            var appBuildOption = Root.Q<EnumField>("AppBuildOption");
+            appBuildOption.Init(_appBuildSettings.appBuildOption);
+            appBuildOption.SetValueWithoutNotify(_appBuildSettings.appBuildOption);
+            appBuildOption.style.width = StyleWidth;
+            appBuildOption.RegisterValueChangedCallback(evt =>
             {
-                _hybridBuilderSettings.hybridBuildOption = (HybridBuildOption) evt.newValue;
+                _appBuildSettings.appBuildOption = (AppBuildOption) evt.newValue;
                 RefreshScriptCollectorGourpNameView();
             });
 
@@ -295,7 +296,7 @@ namespace YooAsset.Editor
             UIElementsTools.SetElementLabelMinWidth(_copyBuildinFileTagsField, LabelMinWidth);
             UIElementsTools.SetElementLabelMinWidth(_clearBuildCacheToggle, LabelMinWidth);
             UIElementsTools.SetElementLabelMinWidth(_useAssetDependencyDBToggle, LabelMinWidth);
-            UIElementsTools.SetElementLabelMinWidth(hybridBuildOption, LabelMinWidth);
+            UIElementsTools.SetElementLabelMinWidth(appBuildOption, LabelMinWidth);
             UIElementsTools.SetElementLabelMinWidth(scriptPackageOption, LabelMinWidth);
             
             UIElementsTools.SetElementLabelMinWidth(pakcagesFoldout, LabelMinWidth);
@@ -313,7 +314,7 @@ namespace YooAsset.Editor
         {
             pakcagesFoldout.Clear();
             var selectablePackages = new List<string>(packageNames);
-            selectablePackages.Remove(_hybridBuilderSettings.ScriptPackageName);
+            selectablePackages.Remove(_appBuildSettings.ScriptPackageName);
             foreach (var package in selectablePackages)
             {
                 var packageToggle = new Toggle(package);
@@ -322,14 +323,14 @@ namespace YooAsset.Editor
                 {
                     if (select.newValue)
                     {
-                        _hybridBuilderSettings.AssetPackages.Add(package);
+                        _appBuildSettings.AssetPackages.Add(package);
                     }
                     else
                     {
-                        _hybridBuilderSettings.AssetPackages.Remove(package);
+                        _appBuildSettings.AssetPackages.Remove(package);
                     }
                 });
-                if (_hybridBuilderSettings.AssetPackages.Contains(package))
+                if (_appBuildSettings.AssetPackages.Contains(package))
                 {
                     packageToggle.SetValueWithoutNotify(true);
                 }
@@ -340,10 +341,10 @@ namespace YooAsset.Editor
 
         private void OnVersionToggleChange(ChangeEvent<bool> evt)
         {
-            _hybridBuilderSettings.isUseSelfIncrementingVersions = evt.newValue;
-            if (_hybridBuilderSettings.isUseSelfIncrementingVersions)
+            _appBuildSettings.isUseSelfIncrementingVersions = evt.newValue;
+            if (_appBuildSettings.isUseSelfIncrementingVersions)
             {
-                _buildVersionField.SetValueWithoutNotify(_hybridBuilderSettings.GetCurrentVersion(false));
+                _buildVersionField.SetValueWithoutNotify(_appBuildSettings.GetCurrentVersion(false));
             }
             else
             {
@@ -353,7 +354,7 @@ namespace YooAsset.Editor
 
         private void RefreshBuildinFileCopyOptionView()
         {
-            var buildinFileCopyOption = _hybridBuilderSettings.assetBuildinFileCopyOption;
+            var buildinFileCopyOption = _appBuildSettings.assetBuildinFileCopyOption;
             bool tagsFiledVisible = buildinFileCopyOption == EBuildinFileCopyOption.ClearAndCopyByTags ||
                                     buildinFileCopyOption == EBuildinFileCopyOption.OnlyCopyByTags;
             _copyBuildinFileTagsField.visible = tagsFiledVisible;
@@ -361,10 +362,10 @@ namespace YooAsset.Editor
 
         private void RefreshScriptCollectorGourpNameView()
         {
-            var buildOption = _hybridBuilderSettings.hybridBuildOption;
-            bool nameFiledVisible = buildOption == HybridBuildOption.BuildAll ||
-                                    buildOption == HybridBuildOption.BuildApplication ||
-                                    buildOption == HybridBuildOption.BuildScript;
+            var buildOption = _appBuildSettings.appBuildOption;
+            bool nameFiledVisible = buildOption == AppBuildOption.BuildAll ||
+                                    buildOption == AppBuildOption.BuildApplication ||
+                                    buildOption == AppBuildOption.BuildScript;
 
             _patchedAOTDLLFolderField.visible = nameFiledVisible;
             _hotUpdateDLLFolderField.visible = nameFiledVisible;
@@ -372,7 +373,7 @@ namespace YooAsset.Editor
 
         private void BuildButton_clicked()
         {
-            if (EditorUtility.DisplayDialog("提示", $"开始以[{_hybridBuilderSettings.name}]配置->构建资源包！", "Yes", "No"))
+            if (EditorUtility.DisplayDialog("提示", $"开始以[{_appBuildSettings.name}]配置->构建资源包！", "Yes", "No"))
             {
                 EditorTools.ClearUnityConsole();
                 EditorApplication.delayCall += ExecuteBuild;
@@ -401,7 +402,7 @@ namespace YooAsset.Editor
         /// </summary>
         protected IEncryptionServices CreateEncryptionInstance()
         {
-            var encyptionClassName = _hybridBuilderSettings.assetEncyptionClassName;
+            var encyptionClassName = _appBuildSettings.assetEncyptionClassName;
             var encryptionClassTypes = EditorTools.GetAssignableTypes(typeof(IEncryptionServices));
             var classType = encryptionClassTypes.Find(x => x.FullName.Equals(encyptionClassName));
             if (classType != null)

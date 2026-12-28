@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 07db0dba8f275934a8610be7b456aaf9, type: 3}
-  m_Name: HybridBuilderSettings
+  m_Name: AppBuildSettings
   m_EditorClassIdentifier: 
   RuntimeSettings: {fileID: 11400000, guid: 4107dd3a4c218484bb43db01bd18a82b, type: 2}
   AssetPackages:
@@ -31,4 +31,4 @@ MonoBehaviour:
   _assetFileNameStyle: 0
   _assetBuildinFileCopyOption: 1
   _assetBuildinFileCopyParams: 12321
-  _hybridBuildOption: 3
+  _appBuildOption: 3

@@ -44,7 +44,7 @@ public class BuildHelper
     ///  换句话说,验证的可靠性是建立在当前热更新数据对比上次构建应用时已被裁切后的AOTDLL进行对比得到的
     /// </summary>
     /// <returns></returns>
-    [MenuItem("HybridTool/验证元数据是否需要补充")]
+    [MenuItem("XTools/HybridCLR/验证元数据是否需要补充", false, 106)]
     public static bool CheckAccessMissingMetadata()
     {
         BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
@@ -70,7 +70,7 @@ public class BuildHelper
 
         return true;
     }
-    [MenuItem("HybridTool/打APK包")]
+    [MenuItem("XTools/HybridCLR/打 APK 包", false, 111)]
     public static void Debug_BuildAPK()
     {
         var sampleOutputPath = Path.Combine(ProjectPath, "Bundles");
@@ -179,7 +179,7 @@ public class BuildHelper
         gs.patchAOTAssemblies = patchtedAOTAssemblys.ToArray();
     }
 
-    [MenuItem("HybridTool/获取需要补充元数据的Dll")]
+    [MenuItem("XTools/HybridCLR/获取需要补充元数据的 DLL", false, 107)]
     public static void Debug_GetPatchedAOTAssemblyList()
     {
         CompileDllCommand.CompileDllActiveBuildTarget();
@@ -242,7 +242,7 @@ public class BuildHelper
         }
     }
 
-    [MenuItem("HybridTool/生成AOT补充文件并复制进文件夹")]
+    [MenuItem("XTools/HybridCLR/生成 AOT 补充文件并复制", false, 108)]
     public static void Debug_GenerateAOTDllListFile()
     {
         //先生成AOT文件
@@ -256,7 +256,7 @@ public class BuildHelper
         CopyPatchedAOTDllToCollectPath(aotDllRawFileCollectPath);
     }
 
-    [MenuItem("HybridTool/生成热更新Dll并复制进文件夹")]
+    [MenuItem("XTools/HybridCLR/生成热更新 DLL 并复制", false, 109)]
     public static void Debug_GenerateHotUpdateDllListFile()
     {
         CompileDllCommand.CompileDllActiveBuildTarget();
@@ -314,7 +314,7 @@ public class BuildHelper
         Debug.Log("沙盒文件夹删除成功");
     }
 
-    [MenuItem("HybridTool/补全热更新预制体依赖")]
+    [MenuItem("XTools/HybridCLR/补全热更新预制体依赖", false, 110)]
     public static void Debug_SupplementPrefabDependent()
     {
         EditorUtility.DisplayProgressBar("Progress", "Find Class...", 0);

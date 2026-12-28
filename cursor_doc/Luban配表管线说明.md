@@ -19,7 +19,7 @@
 
 任选其一：
 
-1. **Unity 菜单**：`HybridTool / 生成 Luban 配置`  
+1. 在 Unity 中选择 `XTools/Luban/生成 Luban 配置`。
    [该菜单](../Assets/Editor/Luban/LubanGenMenu.cs#L16) 在普通模式和启用 HybridCLR 后均可用。它执行 `DataTables/gen_client.bat`，成功后 `AssetDatabase.Refresh`。失败时 Console 会打出 Luban 退出码与 stderr。
 2. **命令行**（仓库根目录）：
 
@@ -113,7 +113,7 @@ XianzyUnity/
 │   ├── gen_client.bat / gen_client.sh    # 客户端 JSON（默认）
 │   └── gen_client_bin.bat / .sh          # 客户端二进制（预留）
 ├── Assets/
-│   ├── Editor/Luban/                     # HybridTool 生成菜单
+│   ├── Editor/Luban/                     # XTools/Luban 生成菜单
 │   ├── HotScripts/
 │   │   ├── HotUpdate.asmdef              # 引用 Luban.Runtime
 │   │   ├── Framework/Services/SvcConfig/         # 运行时加载服务（Unity / CLI）
@@ -132,7 +132,7 @@ XianzyUnity/
 | `Assets/HotScripts/Framework/Services/SvcConfig/` | 配表服务。`TableConfigService` 只接收 loader；Unity 走 `G.Asset`，CLI 读 JSON 文件。 |
 | `Assets/HotScripts/Product/Content/Gen/Luban/` | 生成代码，进 `HotUpdate`。与 `UIScripts/Gen` 同属 Product 生成物。 |
 | `Assets/HotAssets/Config/` | `Assets/AssetBundleCollectorSetting.asset` 中 `PackMainScript` 的 `Config` 分组收集此目录。使用 `AddressByFileName` + `PackRawFile`，分组和该收集器的 `AssetTags` 均为空。 |
-| `Assets/HotAssets/Config/Luban/` | 存放生成的 JSON。普通模式下也要保留 `Config` 分组。热更发布改表内容时需构建脚本 Raw 包 `PackMainScript`，单独执行 `BuildAsset` 不会运行这条 Raw 管线。模式和前置检查见 [HybridTool 使用说明](HybridTool%20使用说明.md)。 |
+| `Assets/HotAssets/Config/Luban/` | 存放生成的 JSON。普通模式下也要保留 `Config` 分组。热更发布改表内容时需构建脚本 Raw 包 `PackMainScript`，单独执行 `BuildAsset` 不会运行这条 Raw 管线。模式和前置检查见 [XTools 构建与热更新指南](HybridTool%20使用说明.md)。 |
 | `Packages` 中 `com.code-philosophy.luban` | 运行时 `ByteBuf`、`Luban.SimpleJSON`、`BeanBase`。 |
 
 数据流：
